@@ -3669,14 +3669,14 @@ function renderFixed() {
   html.push('<div class="field"><label>매입가 (개당, 원)</label><div class="amount-wrap"><input type="number" min="0" step="100" value="' + num(c.buyPrice) + '" data-calc="buyPrice"><span class="unit">원</span></div></div>');
   html.push('<div class="field"><label>수량</label><input type="number" min="1" step="1" value="' + num(c.qty) + '" data-calc="qty"></div>');
   html.push('<div class="field"><label>총 배송비 (원)</label><div class="amount-wrap"><input type="number" min="0" step="1000" value="' + num(c.ship) + '" data-calc="ship"><span class="unit">원</span></div></div>');
-  html.push('<div class="field"><label>관세·수수료 등 (원)</label><div class="amount-wrap"><input type="number" min="0" step="1000" value="' + num(c.etc) + '" data-calc="etc"><span class="unit">원</span></div></div>');
+  html.push('<div class="field"><label>기타 비용 (관세사비·수수료 등, 원)</label><div class="amount-wrap"><input type="number" min="0" step="1000" value="' + num(c.etc) + '" data-calc="etc"><span class="unit">원</span></div></div>');
   html.push('<div class="field"><label>개당 포장·덤 (원)</label><div class="amount-wrap"><input type="number" min="0" step="100" value="' + num(c.pack) + '" data-calc="pack"><span class="unit">원</span></div></div>');
   html.push('<div class="field"><label>판매가 (개당, 원)</label><div class="amount-wrap"><input type="number" min="0" step="100" value="' + num(c.sell) + '" data-calc="sell"><span class="unit">원</span></div></div>');
   html.push('<div class="field span2"><label>판매 수수료율 (%)</label><input type="number" min="0" step="0.1" value="' + num(c.feeRate) + '" data-calc="feeRate"></div>');
   html.push('</div>');
   html.push('<div class="calc-out" id="calc-out">' + calcOutHtml(unitCost, unitProfit, marginRate, sell, fee, buyTotal + extra) + '</div>');
   html.push('<div class="meter' + meterCls + '" style="margin-top:10px"><i style="width:' + Math.max(0, Math.min(100, marginRate)).toFixed(1) + '%"></i></div>');
-  html.push('<div class="tiny muted" style="margin-top:8px">포장·덤·수수료까지 넣은 개당 마진이에요. 20% 아래면 내 노동값까지 넣었을 때 남는 게 거의 없을 수 있어요.</div>');
+  html.push('<div class="tiny muted" style="margin-top:8px">포장·덤·수수료까지 넣은 개당 마진이에요. 20% 아래면 내 노동값까지 넣었을 때 남는 게 거의 없을 수 있어요. 여기서는 <b>관세·수입 부가세·매출세를 자동으로 넣지 않아요</b> — 원가표로 저장하면 관세(기본 ' + esc(uiDutyRate()) + '%)·수입 부가세 10%·매출세 1.5%까지 더해 다시 계산됩니다. ‘기타 비용’에 관세를 이미 넣었다면 원가표에서 중복되지 않게 빼 주세요.</div>');
   html.push('<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
     '<button class="btn btn-sm btn-primary" data-act="calc-to-product">＋ 이 계산 원가표에 저장</button>' +
     '<button class="btn btn-sm" data-act="nav" data-page="products">상품별 원가표 열기</button></div>');
