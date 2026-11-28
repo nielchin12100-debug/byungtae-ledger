@@ -3230,7 +3230,14 @@ function refreshProductBasis() {
     chipSales.className = 'basis-chip' + (uiVatSalesOn() ? '' : ' off');
     chipSales.innerHTML = '간이과세 매출세 <b>' + SALES_VAT_RATE + '%</b> ' + (uiVatSalesOn() ? '수수료와 함께 차감' : '— 지금은 미차감');
   }
+  var note = el.querySelector('#product-note');
+  if (note) note.innerHTML = '<span class="ni">ⓘ</span><div>' + productNoteHtml() + '</div>';
   renderProductTable();
+}
+
+function productNoteHtml() {
+  var dutyNow = uiDutyRate();
+  return '팔기 전에 <b>진짜 남는 돈</b>을 계산해 두는 표예요. 엔화는 <b>환율(원/100엔)</b>로 원화 환산하고, 거기에 <b>관세(기본 ' + esc(dutyNow) + '%) → 수입 부가세 10%(과세가격+관세 기준) → 해외배송·관세사비 → 포장·덤비(기본 ' + nf(uiPackDefault()) + '원)</b>까지 넣은 게 <b>총 사입원가</b>예요. 판매할 때는 <b>수수료율 + 간이과세 매출세 1.5%</b>를 함께 빼고 <b>개당 순이익</b>을 냅니다. 마진이 <b>20% 미만</b>이면 주황·빨강으로 표시되고, <b>판매 수량</b>을 넣으면 <b>개당 순이익 × 판매 수량</b>으로 그 상품이 벌어들인 <b>총 순이익</b>까지 보여요.';
 }
 
 function renderProducts() {
@@ -3243,7 +3250,7 @@ function renderProducts() {
   html.push('<div class="stack">');
   html.push('<div class="focus-kpis k6" id="product-kpis">' + productKpisHtml() + '</div>');
 
-  html.push('<div class="note"><span class="ni">ⓘ</span><div>팔기 전에 <b>진짜 남는 돈</b>을 계산해 두는 표예요. 엔화는 <b>환율(원/100엔)</b>로 원화 환산하고, 거기에 <b>관세(기본 8%) → 수입 부가세 10%(과세가격+관세 기준) → 해외배송·관세사비 → 포장·덤비(기본 800원)</b>까지 넣은 게 <b>총 사입원가</b>예요. 판매할 때는 <b>수수료율 + 간이과세 매출세 1.5%</b>를 함께 빼고 <b>개당 순이익</b>을 냅니다. 마진이 <b>20% 미만</b>이면 주황·빨강으로 표시되고, <b>판매 수량</b>을 넣으면 <b>개당 순이익 × 판매 수량</b>으로 그 상품이 벌어들인 <b>총 순이익</b>까지 보여요.</div></div>');
+  html.push('<div class="note" id="product-note"><span class="ni">ⓘ</span><div>' + productNoteHtml() + '</div></div>');
 
   // 원가 계산 기준 (공통 설정 바)
   var dutyNow = uiDutyRate();
@@ -3442,7 +3449,7 @@ function updateProductCalc() {
     '<div class="bk sum"><span>총 사입원가 (개당)</span><b>' + won(cost) + '</b></div>' +
     '</div>' +
     '<div class="calc-out" style="margin-top:10px">' +
-    '<div class="calc-cell"><div class="c-label">판매가 − 수수료·세금 (' + pct(productFeeRate(p), 1) + ')</div><div class="c-val">' + won(Math.max(0, num(p.sell)) - fee) + '<div class="tiny muted" style="margin-top:2px">수수료 ' + nf(num(p.feeRate)) + '% + 매출세 ' + (uiVatSalesOn() ? SALES_VAT_RATE + '%' : '0%') + ' = ' + nf(fee) + '원</div></div></div>' +
+    '<div class="calc-cell"><div class="c-label">판매가 − 수수료·세금 (' + pct(productFeeRate(p), 1) + ')</div><div class="c-val">' + won(Math.max(0, num(p.sell)) - fee) + '<div class="tiny muted" style="margin-top:2px">수수료 ' + esc(num(p.feeRate)) + '% + 매출세 ' + (uiVatSalesOn() ? SALES_VAT_RATE + '%' : '0%') + ' = ' + nf(fee) + '원</div></div></div>' +
     '<div class="calc-cell' + cls + '"><div class="c-label">개당 순이익</div><div class="c-val">' + wonSigned(profit) + '</div></div>' +
     '<div class="calc-cell' + cls + '"><div class="c-label">마진율</div><div class="c-val">' + (p.sell > 0 ? pct(m, 1) : '-') + '</div></div>' +
     '<div class="calc-cell' + cls + '"><div class="c-label">총 순이익 (판매 ' + nf(sold) + '개)</div><div class="c-val">' + (sold > 0 || profit !== 0 ? wonSigned(profit * sold) : '-') + '</div></div>' +
