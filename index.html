@@ -4199,7 +4199,7 @@ function taxDocAttInnerHtml(d) {
   var html = [];
   html.push('<div class="att-block">');
   html.push('<div class="att-head-row"><span class="lab">붙인 파일 <span class="items-count">' + (list.length ? list.length + '건' : '0건') + '</span></span>' +
-    '<span class="tiny muted">' + (WEBAPP ? '구글 드라이브에 저장되어 어느 컴퓨터에서나 열립니다' : '이 컴퓨터에 저장됨') + '</span></div>');
+    '<span class="tiny muted">' + (WEBAPP || list.some(function (a) { return a && a.driveId; }) ? '구글 드라이브에 저장되어 어느 컴퓨터에서나 열립니다' : '이 컴퓨터에 저장됨') + '</span></div>');
   html.push('<div class="att-list">' + attListHtml(list, 'taxdoc', d.id) + '</div>');
   html.push(attDropHtml('taxdoc', d.id));
   html.push('<div class="att-saved-note">세금계산서·수입신고필증·납부영수증·인보이스 같은 서류를 붙여 두면 나중에 날짜로 다시 찾기 쉬워요. 서류 행을 지워도 드라이브의 파일은 폴더에 그대로 남습니다.</div>');
