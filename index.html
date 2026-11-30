@@ -6017,7 +6017,7 @@ function syncSigOf(s) {
   try {
     s = s || state;
     var ui = s.ui || {};
-    return JSON.stringify([s.biz, s.channels, s.methods, s.categories, txLean(s.tx), s.products, s.fixed, s.taxDocs, s.personalExpenses, ui.calc, ui.theme, ui.taxPersonal, ui.fxRate, ui.packDefault, ui.dutyRate, ui.vatImport, ui.vatSales]);
+    return JSON.stringify([s.biz, s.channels, s.methods, s.categories, txLean(s.tx), s.products, s.fixed, s.taxDocs || [], s.personalExpenses || [], ui.calc, ui.theme, ui.taxPersonal, ui.fxRate, ui.packDefault, ui.dutyRate, ui.vatImport, ui.vatSales]);
   } catch (e) { return ''; }
 }
 
