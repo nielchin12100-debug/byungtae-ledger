@@ -557,6 +557,40 @@ button.sync-badge:hover{background:var(--panel-2)}
 .sync-guide .fold-body ol.sync-steps{padding-left:0}
 .code-block{max-height:320px;overflow:auto;background:var(--panel-3);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:11px;line-height:1.55;color:var(--ink-2);white-space:pre;tab-size:2;-webkit-overflow-scrolling:touch}
 
+/* ---------- 👛 개인용 가계부 ---------- */
+.pcat[data-cat="date"]{--pc:#E1568F;--pc-bg:#FDE8F1;--pc-line:#F5C2D9;--pc-ink:#9C2258}
+.pcat[data-cat="meal"]{--pc:#E07B22;--pc-bg:#FEF1DE;--pc-line:#F5D2A6;--pc-ink:#91480B}
+.pcat[data-cat="dog"]{--pc:#9C6B3F;--pc-bg:#F7EEE4;--pc-line:#E3CFBA;--pc-ink:#6C4522}
+.pcat[data-cat="hospital"]{--pc:#2F8F83;--pc-bg:#E5F5F1;--pc-line:#BCE1DA;--pc-ink:#1E635A}
+.pcat[data-cat="transport"]{--pc:#4A79BF;--pc-bg:#E9F0FB;--pc-line:#C2D4EF;--pc-ink:#2E528E}
+[data-theme="dark"] .pcat[data-cat="date"]{--pc:#E1568F;--pc-bg:#3A1D2B;--pc-line:#5C2E42;--pc-ink:#F2AAC8}
+[data-theme="dark"] .pcat[data-cat="meal"]{--pc:#E07B22;--pc-bg:#3A2614;--pc-line:#5B3A1B;--pc-ink:#F5C088}
+[data-theme="dark"] .pcat[data-cat="dog"]{--pc:#B58356;--pc-bg:#312619;--pc-line:#4A3728;--pc-ink:#E4C6A4}
+[data-theme="dark"] .pcat[data-cat="hospital"]{--pc:#2F8F83;--pc-bg:#17302C;--pc-line:#28504A;--pc-ink:#A8DED6}
+[data-theme="dark"] .pcat[data-cat="transport"]{--pc:#4A79BF;--pc-bg:#1B2740;--pc-line:#2C4060;--pc-ink:#B7CCEC}
+.pcat{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1.5px solid var(--pc-line);background:var(--pc-bg);color:var(--pc-ink);font-size:11.5px;font-weight:750;white-space:nowrap;line-height:1.45}
+.pe-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pe-chip{font-size:12.5px;padding:7px 12px;gap:6px;cursor:pointer;transition:box-shadow .12s,filter .12s}
+.pe-chip b{font-weight:800;color:inherit;font-variant-numeric:tabular-nums}
+.pe-chip .pe-n{font-size:11px;font-weight:650;opacity:.72}
+.pe-chip:hover{filter:brightness(.985)}
+.pe-chip[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--pc)}
+.pe-chip.reset{--pc:var(--line-2);--pc-bg:var(--panel-3);--pc-line:var(--line-2);--pc-ink:var(--ink-2);border-style:dashed}
+.pe-picks{display:flex;flex-wrap:wrap;gap:7px}
+.pe-pick{font-size:13px;padding:8px 13px;cursor:pointer;background:var(--panel);color:var(--pc-ink);transition:background .12s,box-shadow .12s}
+.pe-pick:hover{background:var(--pc-bg)}
+.pe-pick[aria-pressed="true"]{background:var(--pc-bg);box-shadow:inset 0 0 0 2px var(--pc)}
+.pe-form{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.4fr);gap:10px;align-items:end}
+.pe-form .pe-pickrow{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
+.pe-form .pe-pickrow .lab{margin:0}
+.pe-form .pe-submit{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
+.pe-sum-note{display:flex;justify-content:flex-end;margin-top:-6px}
+@media (max-width:820px){
+  .pe-form{grid-template-columns:1fr 1fr}
+  .pe-form .pe-memo{grid-column:1/-1}
+  .pe-form .pe-submit .btn{width:100%}
+}
+
 /* ---------- responsive ---------- */
 @media (max-width:1240px){
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -624,6 +658,14 @@ button.sync-badge:hover{background:var(--panel-2)}
         거래 내역
         <span class="badge" id="navCount">0</span>
       </button>
+      <div class="nav-group">
+        <span class="nav-group-label">내 생활</span>
+        <button class="nav-btn" data-act="nav" data-page="personal_ledger">
+          <span class="ico" aria-hidden="true" style="font-size:15px;line-height:1">👛</span>
+          개인용 가계부
+          <span class="badge" id="navPersonalCount">0</span>
+        </button>
+      </div>
       <div class="nav-group">
         <span class="nav-group-label">구매처별</span>
         <button class="nav-btn" data-act="nav" data-page="buy_irasshaimase">
@@ -727,6 +769,7 @@ button.sync-badge:hover{background:var(--panel-2)}
       <section id="page-buy_japanpara" class="page" hidden></section>
       <section id="page-buy_choegoya" class="page" hidden></section>
       <section id="page-personal" class="page" hidden></section>
+      <section id="page-personal_ledger" class="page" hidden></section>
       <section id="page-gift" class="page" hidden></section>
       <section id="page-outsource" class="page" hidden></section>
       <section id="page-settings" class="page" hidden></section>
@@ -1446,6 +1489,7 @@ function defaultState() {
       { id: 'fx_tax', name: '세무 기장료', amount: 110000, category: 'c_tax_fee', method: 'm_kakaobank', day: 10, active: true }
     ],
     taxDocs: [],
+    personalExpenses: [],
     ui: {
       page: 'dashboard',
       period: 'month',
@@ -1460,6 +1504,7 @@ function defaultState() {
       prodQ: '',
       ledger: { q: '', kind: 'all', channel: 'all', method: 'all', category: 'all', evidence: 'all', status: 'all', scope: 'period' },
       taxdocs: { q: '', ym: 'all', vendor: 'all', att: 'all', sort: 'desc' },
+      personal: { cat: 'all' },
       calc: { buyPrice: 1799, qty: 50, ship: 68000, etc: 42000, sell: 25000, feeRate: 5.5, pack: 1200 }
     },
     createdAt: nowISO(),
@@ -1679,6 +1724,8 @@ function normalizeState(raw) {
     s.ui.dutyRate = Math.max(0, num(s.ui.dutyRate));
     s.ui.vatImport = s.ui.vatImport !== false;
     s.ui.vatSales = s.ui.vatSales !== false;
+    var pu = (raw.ui.personal && typeof raw.ui.personal === 'object') ? raw.ui.personal : {};
+    s.ui.personal = { cat: personalCatOf(pu.cat) ? String(pu.cat) : 'all' };
   }
   if (raw.lastBackupAt) s.lastBackupAt = raw.lastBackupAt;
   if (raw.createdAt) s.createdAt = raw.createdAt;
@@ -1740,6 +1787,7 @@ function normalizeState(raw) {
     };
   });
   s.taxDocs = normalizeTaxDocs(raw.taxDocs);
+  s.personalExpenses = normalizePersonalExpenses(raw.personalExpenses);
   return s;
 }
 
@@ -2553,6 +2601,7 @@ var PAGE_META = {
   fixed: { title: '고정비·반복지출', sub: '매달 나가는 돈은 한 번에, 사입 마진은 계산기로' },
   tax: { title: '세금 계산', sub: '간이과세자 기준 예상 부가세와 소득' },
   taxdocs: { title: '세금·증빙', sub: '세금계산서·수입신고필증·인보이스를 날짜별로 모아 두는 곳' },
+  personal_ledger: { title: '👛 개인용 가계부', sub: '내가 쓰는 돈만 따로 — 사업 장부와 섞이지 않아요' },
   settings: { title: '데이터·설정', sub: '사업자 정보, 항목 관리, 백업' }
 };
 
@@ -2616,6 +2665,8 @@ function renderNav() {
   if (pbadge) pbadge.textContent = String((state.products || []).length);
   var tbadge = $('#navTaxCount');
   if (tbadge) tbadge.textContent = String((state.taxDocs || []).length);
+  var pebadge = $('#navPersonalCount');
+  if (pebadge) pebadge.textContent = String((state.personalExpenses || []).length);
   var owner = $('#ownerLine');
   if (owner) {
     var ownerBits = [];
@@ -2670,6 +2721,7 @@ function render() {
   else if (state.ui.page === 'fixed') renderFixed();
   else if (state.ui.page === 'tax') renderTax();
   else if (state.ui.page === 'taxdocs') renderTaxDocs();
+  else if (state.ui.page === 'personal_ledger') renderPersonal();
   else if (state.ui.page === 'settings') renderSettings();
   else if (FOCUS_TABS[state.ui.page]) renderFocus(state.ui.page);
 }
@@ -4242,6 +4294,303 @@ function exportTaxDocsCSV() {
   toast(list.length + '건 CSV로 내려받았어요');
 }
 
+/* ---------- 11-b. 👛 개인용 가계부 (사업 장부와 완전히 분리) ---------- */
+var PERSONAL_CATS = [
+  { id: 'date', name: '데이트', emoji: '💗' },
+  { id: 'meal', name: '밥', emoji: '🍚' },
+  { id: 'dog', name: '강아지', emoji: '🐶' },
+  { id: 'hospital', name: '병원비', emoji: '🏥' },
+  { id: 'transport', name: '교통비', emoji: '🚌' }
+];
+var PE_ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+var PE_ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>';
+/* 바로 적기 입력값은 화면을 다시 그려도 날아가지 않게 따로 들고 있습니다. */
+var peDraft = { date: '', cat: '', amount: '', memo: '' };
+
+function personalCatOf(id) {
+  for (var i = 0; i < PERSONAL_CATS.length; i++) if (PERSONAL_CATS[i].id === id) return PERSONAL_CATS[i];
+  return null;
+}
+function personalCatName(id) { var c = personalCatOf(id); return c ? c.name : '기타'; }
+function personalCatEmoji(id) { var c = personalCatOf(id); return c ? c.emoji : '💸'; }
+function personalCatBadge(id) {
+  return '<span class="pcat" data-cat="' + esc(id || '') + '">' + personalCatEmoji(id) + ' ' + esc(personalCatName(id)) + '</span>';
+}
+function normalizePersonalExpenses(list) {
+  return (Array.isArray(list) ? list : []).filter(function (p) {
+    return p && p.date;
+  }).map(function (p) {
+    return {
+      id: p.id || uid('pe'),
+      date: String(p.date).slice(0, 10),
+      cat: personalCatOf(p.cat) ? p.cat : 'meal',
+      amount: Math.max(0, Math.round(num(p.amount))),
+      memo: String(p.memo == null ? '' : p.memo).trim(),
+      createdAt: p.createdAt || nowISO(),
+      updatedAt: p.updatedAt || ''
+    };
+  });
+}
+function personalFilters() {
+  var f = state.ui.personal;
+  if (!f || typeof f !== 'object') f = { cat: 'all' };
+  return f;
+}
+function personalInPeriod(p) {
+  if (!p || !p.date) return false;
+  if (state.ui.period === 'year') return yearOf(p.date) === anchorYear();
+  return ymOf(p.date) === anchorYM();
+}
+function personalPeriodList() {
+  return (state.personalExpenses || []).filter(personalInPeriod);
+}
+function personalFiltered() {
+  var f = personalFilters();
+  var cat = (!f.cat || f.cat === 'all') ? 'all' : f.cat;
+  return personalPeriodList().filter(function (p) {
+    return cat === 'all' || p.cat === cat;
+  }).sort(function (a, b) {
+    var x = String(a.date) + '|' + String(a.createdAt || '');
+    var y = String(b.date) + '|' + String(b.createdAt || '');
+    return x < y ? 1 : (x > y ? -1 : 0);
+  });
+}
+function personalSum(list) {
+  return (list || []).reduce(function (s, p) { return s + Math.round(num(p.amount)); }, 0);
+}
+function personalCatSums(list) {
+  var out = {};
+  PERSONAL_CATS.forEach(function (c) { out[c.id] = { sum: 0, n: 0 }; });
+  (list || []).forEach(function (p) {
+    var row = out[p.cat] || (out[p.cat] = { sum: 0, n: 0 });
+    row.sum += Math.round(num(p.amount));
+    row.n += 1;
+  });
+  return out;
+}
+function personalPeriodWord() {
+  if (state.ui.period === 'year') return anchorYear() + '년';
+  var ym = anchorYM();
+  if (ym === todayISO().slice(0, 7)) return '이번 달';
+  return Number(ym.slice(5, 7)) + '월';
+}
+
+function renderPersonal() {
+  var el = $('#page-personal_ledger');
+  if (!el) return;
+  var html = [];
+  html.push('<div class="stack">');
+  html.push('<div class="note"><span class="ni">👛</span><div><b>내가 쓰는 돈만 따로 적는 개인용 가계부</b>예요. 여기 기록은 사업 장부와 완전히 떨어져 있어서 <b>대시보드 매출·사입·순이익과 간이과세 세금 계산에 전혀 들어가지 않아요.</b> JSON 백업·구글 시트 연동에는 사업 장부와 함께 저장됩니다.</div></div>');
+  html.push('<div id="pe-sum"></div>');
+  html.push(personalFormHtml());
+  html.push('<div class="card"><div class="card-head"><h2>내 지출 내역</h2>' +
+    '<div class="hint" id="pe-table-hint"></div>' +
+    '<button type="button" class="btn btn-sm" data-act="pe-csv" style="margin-left:10px" title="지금 보고 있는 조건 그대로 CSV">CSV 내보내기</button></div>' +
+    '<div class="card-body" style="padding-top:10px" id="pe-table-wrap"></div></div>');
+  html.push('</div>');
+  el.innerHTML = html.join('');
+  renderPersonalDynamic();
+}
+
+function personalFormHtml() {
+  var d = peDraft.date || (state.ui.period === 'month' && anchorYM() !== todayISO().slice(0, 7) ? anchorYM() + '-01' : todayISO());
+  var cat = peDraft.cat || '';
+  var html = [];
+  html.push('<div class="card"><div class="card-head"><h2>바로 적기</h2><div class="hint">카테고리를 고르고 금액만 넣으면 끝</div></div><div class="card-body">');
+  html.push('<form id="pe-form" class="pe-form" novalidate autocomplete="off">');
+  html.push('<div class="field"><label for="pe-date">날짜</label><input id="pe-date" type="date" value="' + esc(d) + '"></div>');
+  html.push('<div class="field"><label for="pe-amount">금액</label><div class="amount-wrap"><input id="pe-amount" type="number" min="0" step="10" inputmode="numeric" placeholder="0" value="' + esc(peDraft.amount || '') + '"><span class="unit">원</span></div></div>');
+  html.push('<div class="field pe-memo"><label for="pe-memo">메모</label><input id="pe-memo" type="text" maxlength="60" placeholder="예: 저녁 파스타, 강아지 간식" value="' + esc(peDraft.memo || '') + '"></div>');
+  html.push('<div class="pe-pickrow"><div class="lab">카테고리</div><div class="pe-picks" id="pe-picks">');
+  PERSONAL_CATS.forEach(function (c) {
+    html.push('<button type="button" class="pe-pick pcat" data-cat="' + c.id + '" data-act="pe-pick" data-catid="' + c.id + '" aria-pressed="' + (cat === c.id ? 'true' : 'false') + '">' + c.emoji + ' ' + esc(c.name) + '</button>');
+  });
+  html.push('</div><input type="hidden" id="pe-cat" value="' + esc(cat) + '"></div>');
+  html.push('<div class="pe-submit"><button type="submit" class="btn btn-primary">+ 기록 추가</button></div>');
+  html.push('</form></div></div>');
+  return html.join('');
+}
+
+function personalSummaryHtml() {
+  var list = personalPeriodList();
+  var total = personalSum(list);
+  var n = list.length;
+  var word = personalPeriodWord();
+  var dayCount = state.ui.period === 'year' ? (new Date(Number(anchorYear()), 1, 29).getMonth() === 1 ? 366 : 365) : daysInMonth(anchorYM());
+  var avg = n ? total / dayCount : 0;
+  var sums = personalCatSums(list);
+  var top = null;
+  PERSONAL_CATS.forEach(function (c) {
+    if (!top || (sums[c.id] ? sums[c.id].sum : 0) > (sums[top.id] ? sums[top.id].sum : 0)) top = c;
+  });
+  var topSum = top ? (sums[top.id] ? sums[top.id].sum : 0) : 0;
+  var f = personalFilters();
+  var activeCat = (!f.cat || f.cat === 'all') ? 'all' : f.cat;
+  var html = [];
+  html.push('<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">');
+  html.push(kpiCard({ label: word + ' 총 지출', dot: 'var(--accent)', value: won(total), sub: n ? '기록 ' + nf(n) + '건' : '아직 기록이 없어요' }));
+  html.push(kpiCard({ label: '기록 건수', value: nf(n) + '건', sub: n ? word + '에 ' + nf(n) + '번 썼어요' : '한 줄이면 충분해요' }));
+  html.push(kpiCard({ label: '하루 평균', value: won(avg), sub: word + ' ' + nf(dayCount) + '일 기준' }));
+  html.push(kpiCard({ label: '가장 많이 쓴 곳', value: topSum ? personalCatEmoji(top.id) + ' ' + esc(top.name) : '—', sub: topSum ? won(topSum) : '기록 없음' }));
+  html.push('</div>');
+  html.push('<div class="card" style="margin-top:12px"><div class="card-head"><h2>카테고리별 ' + esc(word) + ' 합계</h2><div class="hint">칩을 누르면 그 카테고리만 보여요</div></div>');
+  html.push('<div class="card-body" style="padding-top:10px"><div class="pe-chips">');
+  PERSONAL_CATS.forEach(function (c) {
+    var s = sums[c.id] || { sum: 0, n: 0 };
+    html.push('<button type="button" class="pe-chip pcat" data-cat="' + c.id + '" data-act="pe-cat" data-catid="' + c.id + '" aria-pressed="' + (activeCat === c.id ? 'true' : 'false') + '" title="' + esc(c.name) + '만 보기">' +
+      '<span aria-hidden="true">' + c.emoji + '</span><span>' + esc(c.name) + '</span><b>' + nf(s.sum) + '원</b>' +
+      (s.n ? '<span class="pe-n">' + nf(s.n) + '건</span>' : '') + '</button>');
+  });
+  html.push('<button type="button" class="pe-chip reset" data-act="pe-cat" data-catid="all" aria-pressed="' + (activeCat === 'all' ? 'true' : 'false') + '">전체 보기</button>');
+  html.push('</div></div></div>');
+  return html.join('');
+}
+
+function personalTableHtml(list) {
+  var f = personalFilters();
+  if (!list.length) {
+    var onlyCat = f.cat && f.cat !== 'all';
+    return '<div class="empty" style="border:0;background:transparent">' +
+      '<div class="em-mascot sm" style="margin-bottom:6px">' + MASCOT_SVG + '</div>' +
+      '<div class="em-title">' + (onlyCat ? esc(personalCatName(f.cat)) + ' 기록이 없어요' : '아직 기록이 없어요') + '</div>' +
+      '<p>' + (onlyCat ? '다른 카테고리를 눌러 보거나 <b>전체 보기</b>로 돌아가 보세요.' : '위 <b>바로 적기</b>에서 오늘 쓴 돈을 한 줄로 남겨 보세요. 사업 장부와는 따로 쌓입니다.') + '</p>' +
+      '<div class="em-actions">' + (onlyCat ? '<button type="button" class="btn" data-act="pe-cat" data-catid="all">전체 보기</button>' : '') + '</div></div>';
+  }
+  var html = [];
+  html.push('<div class="table-scroll"><table class="tbl"><thead><tr>' +
+    '<th>날짜</th><th>카테고리</th><th>메모</th><th class="r">금액</th><th></th>' +
+    '</tr></thead><tbody>');
+  list.forEach(function (p) {
+    html.push('<tr>' +
+      '<td class="nowrap"><span class="num">' + dateKo(p.date) + '</span> <span class="muted tiny">' + weekdayKo(p.date) + '</span></td>' +
+      '<td class="nowrap">' + personalCatBadge(p.cat) + '</td>' +
+      '<td>' + (p.memo ? esc(p.memo) : '<span class="muted">메모 없음</span>') + '</td>' +
+      '<td class="r num" style="font-weight:650">' + nf(p.amount) + '원</td>' +
+      '<td><div class="row-actions">' +
+      '<button type="button" data-act="pe-edit" data-id="' + esc(p.id) + '" title="수정" aria-label="수정">' + PE_ICON_EDIT + '</button>' +
+      '<button type="button" class="danger" data-act="pe-del" data-id="' + esc(p.id) + '" title="삭제" aria-label="삭제">' + PE_ICON_TRASH + '</button>' +
+      '</div></td></tr>');
+  });
+  html.push('</tbody><tfoot><tr><td colspan="3">합계 (표시된 ' + nf(list.length) + '건)</td>' +
+    '<td class="r num">' + nf(personalSum(list)) + '원</td><td></td></tr></tfoot></table></div>');
+  return html.join('');
+}
+
+function renderPersonalDynamic() {
+  var sumEl = $('#pe-sum'), wrap = $('#pe-table-wrap'), hint = $('#pe-table-hint');
+  var list = personalFiltered();
+  if (sumEl) sumEl.innerHTML = personalSummaryHtml();
+  if (hint) hint.innerHTML = '<b>' + nf(list.length) + '건</b> · ' + nf(personalSum(list)) + '원';
+  if (wrap) wrap.innerHTML = personalTableHtml(list);
+  renderNav();
+}
+
+function setPePick(cat) {
+  peDraft.cat = cat;
+  var box = $('#pe-cat');
+  if (box) box.value = cat;
+  $$('#pe-picks .pe-pick').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.catid === cat ? 'true' : 'false');
+  });
+}
+
+function addPersonalQuick() {
+  var dateEl = $('#pe-date'), amtEl = $('#pe-amount'), memoEl = $('#pe-memo'), catEl = $('#pe-cat');
+  var date = String((dateEl && dateEl.value) || todayISO()).slice(0, 10);
+  var cat = (catEl && catEl.value) || '';
+  var amount = Math.round(num(amtEl && amtEl.value));
+  var memo = String((memoEl && memoEl.value) || '').trim();
+  if (!personalCatOf(cat)) { toast('카테고리를 먼저 골라 주세요 👆', 3000); return; }
+  if (!amount) { toast('금액을 입력해 주세요', 3000); if (amtEl) { try { amtEl.focus(); } catch (e) {} } return; }
+  state.personalExpenses.push({
+    id: uid('pe'), date: date, cat: cat, amount: amount, memo: memo,
+    createdAt: nowISO(), updatedAt: ''
+  });
+  var moved = false;
+  if (!personalInPeriod({ date: date })) {
+    state.ui.period = 'month';
+    state.ui.anchor = ymOf(date) + '-01';
+    moved = true;
+  }
+  peDraft = { date: date, cat: cat, amount: '', memo: '' };
+  save(true);
+  render();
+  var again = $('#pe-amount');
+  if (again) { try { again.focus(); } catch (e) {} }
+  toast(moved ? ('저장했어요 — ' + Number(ymOf(date).slice(5, 7)) + '월 기록으로 이동했어요') : '저장했어요 👛', 2600);
+}
+
+function openPersonalModal(id) {
+  var p = null;
+  (state.personalExpenses || []).forEach(function (x) { if (x.id === id) p = x; });
+  if (!p) return;
+  var picks = PERSONAL_CATS.map(function (c) {
+    return '<button type="button" class="pe-pick pcat" data-cat="' + c.id + '" data-act="pe-e-pick" data-catid="' + c.id + '" aria-pressed="' + (p.cat === c.id ? 'true' : 'false') + '">' + c.emoji + ' ' + esc(c.name) + '</button>';
+  }).join('');
+  var html = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pe-title">' +
+    '<form id="pe-edit-form" novalidate>' +
+    '<div class="modal-head"><h2 id="pe-title">' + personalCatEmoji(p.cat) + ' 개인 지출 수정</h2>' +
+    '<button type="button" class="x" data-act="close-modal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body"><div class="form-grid">' +
+    '<div class="field"><label for="pe-e-date">날짜</label><input id="pe-e-date" type="date" value="' + esc(p.date) + '" required></div>' +
+    '<div class="field"><label for="pe-e-amount">금액</label><div class="amount-wrap"><input id="pe-e-amount" type="number" min="0" step="10" inputmode="numeric" value="' + p.amount + '"><span class="unit">원</span></div></div>' +
+    '<div class="field span2"><label>카테고리</label><div class="pe-picks" id="pe-e-picks">' + picks + '</div><input type="hidden" id="pe-e-cat" value="' + esc(p.cat) + '"></div>' +
+    '<div class="field span2"><label for="pe-e-memo">메모</label><input id="pe-e-memo" type="text" maxlength="60" placeholder="예: 저녁 파스타, 강아지 간식" value="' + esc(p.memo || '') + '"></div>' +
+    '</div></div>' +
+    '<div class="modal-foot">' +
+    '<button type="button" class="btn btn-danger left" data-act="pe-del" data-id="' + esc(p.id) + '">삭제</button>' +
+    '<button type="button" class="btn" data-act="close-modal">취소</button>' +
+    '<button type="submit" class="btn btn-primary">수정 저장</button>' +
+    '</div></form></div>';
+  openModal(html);
+  var form = $('#pe-edit-form');
+  if (form) form.dataset.editId = p.id;
+}
+
+function savePersonalEdit() {
+  var form = $('#pe-edit-form');
+  if (!form) return;
+  var id = form.dataset.editId;
+  var p = null;
+  (state.personalExpenses || []).forEach(function (x) { if (x.id === id) p = x; });
+  if (!p) { closeModal(); return; }
+  var date = String(($('#pe-e-date') || {}).value || p.date).slice(0, 10);
+  var cat = ($('#pe-e-cat') || {}).value || p.cat;
+  var amount = Math.round(num(($('#pe-e-amount') || {}).value));
+  var memo = String(($('#pe-e-memo') || {}).value || '').trim();
+  if (!personalCatOf(cat)) { toast('카테고리를 골라 주세요'); return; }
+  if (!amount) { toast('금액을 입력해 주세요'); return; }
+  p.date = date; p.cat = cat; p.amount = amount; p.memo = memo; p.updatedAt = nowISO();
+  closeModal();
+  save(true);
+  render();
+  toast('수정했어요');
+}
+
+function deletePersonalExpense(id) {
+  var p = null;
+  (state.personalExpenses || []).forEach(function (x) { if (x.id === id) p = x; });
+  if (!p) return;
+  var msg = dateKo(p.date) + ' · ' + personalCatName(p.cat) + ' · ' + nf(p.amount) + '원\n이 개인 지출 기록을 지울까요?';
+  if (!confirm(msg)) return;
+  state.personalExpenses = (state.personalExpenses || []).filter(function (x) { return x.id !== id; });
+  if ($('#overlay')) closeModal();
+  save(true);
+  render();
+  toast('지웠어요');
+}
+
+function exportPersonalCSV() {
+  var list = personalFiltered().slice().sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
+  var lines = [['날짜', '카테고리', '메모', '금액(원)'].map(csvCell).join(',')];
+  list.forEach(function (p) {
+    lines.push([p.date, personalCatName(p.cat), p.memo || '', p.amount].map(csvCell).join(','));
+  });
+  var tag = state.ui.period === 'year' ? anchorYear() : anchorYM();
+  download(safeFileName('개인지출_' + tag + '_' + todayISO()) + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast(list.length + '건 CSV로 내려받았어요');
+}
+
 /* ---------- 12. 데이터·설정 ---------- */
 function renderSettings() {
   var el = $('#page-settings');
@@ -4315,7 +4664,7 @@ function renderSettings() {
   html.push('</div>');
 
   // 데이터
-  html.push('<div class="card"><div class="card-head"><h2>데이터 · 백업</h2><div class="hint">' + state.tx.length + '건 · 약 ' + sizeKb + 'KB</div></div><div class="card-body">');
+  html.push('<div class="card"><div class="card-head"><h2>데이터 · 백업</h2><div class="hint">' + state.tx.length + '건 · 개인 ' + (state.personalExpenses || []).length + '건 · 약 ' + sizeKb + 'KB</div></div><div class="card-body">');
   html.push('<div style="display:flex;flex-wrap:wrap;gap:8px">');
   html.push('<button class="btn btn-primary" data-act="export-json">JSON 백업 내려받기</button>');
   html.push('<button class="btn" data-act="import-json">JSON 백업 불러오기</button>');
@@ -5111,6 +5460,39 @@ function wireEvents() {
         e.preventDefault();
         exportFocusCSV(node.dataset.page || state.ui.page);
         break;
+      case 'pe-cat':
+        e.preventDefault();
+        var peCat = node.dataset.catid || 'all';
+        var peF = personalFilters();
+        state.ui.personal = { cat: (peCat === 'all' || peF.cat === peCat) ? 'all' : peCat };
+        save();
+        if (state.ui.page === 'personal_ledger') renderPersonalDynamic();
+        break;
+      case 'pe-pick':
+        e.preventDefault();
+        setPePick(node.dataset.catid || '');
+        break;
+      case 'pe-e-pick':
+        e.preventDefault();
+        var peEcat = node.dataset.catid || '';
+        var peEbox = $('#pe-e-cat');
+        if (peEbox) peEbox.value = peEcat;
+        $$('#pe-e-picks .pe-pick').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.catid === peEcat ? 'true' : 'false');
+        });
+        break;
+      case 'pe-edit':
+        e.preventDefault();
+        openPersonalModal(node.dataset.id);
+        break;
+      case 'pe-del':
+        e.preventDefault();
+        deletePersonalExpense(node.dataset.id);
+        break;
+      case 'pe-csv':
+        e.preventDefault();
+        exportPersonalCSV();
+        break;
       case 'new-product':
         e.preventDefault();
         openProductModal(null, {});
@@ -5364,6 +5746,7 @@ function wireEvents() {
 
   document.addEventListener('change', function (e) {
     var t = e.target;
+    if (t.id === 'pe-date') { peDraft.date = t.value; return; }
     if (t.matches && t.matches('[data-act="product-qty-input"]')) {
       setProductQty(t.dataset.id, t.value);
       return;
@@ -5455,6 +5838,8 @@ function wireEvents() {
 
   document.addEventListener('input', function (e) {
     var t = e.target;
+    if (t.id === 'pe-amount') { peDraft.amount = t.value; return; }
+    if (t.id === 'pe-memo') { peDraft.memo = t.value; return; }
     if (t.id === 'tx-amount') {
       var fitBox = $('#tx-items-autofit');
       if (fitBox && fitBox.checked) fitBox.checked = false;
@@ -5506,6 +5891,12 @@ function wireEvents() {
     } else if (e.target.id === 'product-form') {
       e.preventDefault();
       saveProductForm();
+    } else if (e.target.id === 'pe-form') {
+      e.preventDefault();
+      addPersonalQuick();
+    } else if (e.target.id === 'pe-edit-form') {
+      e.preventDefault();
+      savePersonalEdit();
     }
   });
 
@@ -5626,7 +6017,7 @@ function syncSigOf(s) {
   try {
     s = s || state;
     var ui = s.ui || {};
-    return JSON.stringify([s.biz, s.channels, s.methods, s.categories, txLean(s.tx), s.products, s.fixed, ui.calc, ui.theme, ui.taxPersonal, ui.fxRate, ui.packDefault, ui.dutyRate, ui.vatImport, ui.vatSales]);
+    return JSON.stringify([s.biz, s.channels, s.methods, s.categories, txLean(s.tx), s.products, s.fixed, s.taxDocs, s.personalExpenses, ui.calc, ui.theme, ui.taxPersonal, ui.fxRate, ui.packDefault, ui.dutyRate, ui.vatImport, ui.vatSales]);
   } catch (e) { return ''; }
 }
 
@@ -5649,7 +6040,7 @@ function syncPayloadState() {
   return {
     version: state.version, biz: state.biz, channels: state.channels, methods: state.methods,
     categories: state.categories, tx: txLean(state.tx), products: state.products, fixed: state.fixed,
-    taxDocs: state.taxDocs, ui: state.ui,
+    taxDocs: state.taxDocs, personalExpenses: state.personalExpenses, ui: state.ui,
     createdAt: state.createdAt, updatedAt: state.updatedAt, lastBackupAt: state.lastBackupAt
   };
 }
