@@ -3880,10 +3880,10 @@ function normalizeTaxDocs(raw) {
   return raw.filter(function (d) {
     return d && (d.date || d.vendor || d.total);
   }).map(function (d) {
-    var supply = Math.max(0, Math.round(num(d.supply)));
+    var supply = Math.round(num(d.supply));
     var vat = Math.round(num(d.vat));
     var total = Math.round(num(d.total));
-    if (!total) total = supply + vat;
+    if (!total && (supply || vat)) total = supply + vat;
     var kind = TAXDOC_KINDS.indexOf(d.kind) >= 0 ? d.kind : '기타';
     return {
       id: d.id || uid('td'),
