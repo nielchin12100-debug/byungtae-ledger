@@ -663,6 +663,11 @@ button.sync-badge:hover{background:var(--panel-2)}
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3.5v3M12 17.5v3M4.6 12h3M16.4 12h3M6.8 6.8l2.1 2.1M15.1 15.1l2.1 2.1M17.2 6.8l-2.1 2.1M8.9 15.1l-2.1 2.1"/><circle cx="12" cy="12" r="3.3"/></svg></span>
         고정비·반복지출
       </button>
+      <button class="nav-btn" data-act="nav" data-page="taxdocs">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6.5 3.5h8.2l3.8 3.8v13.2H6.5z"/><path d="M14.4 3.7v3.8h3.8"/><path d="M9.4 12.2h5.6M9.4 15.4h3.6"/></svg></span>
+        세금·증빙
+        <span class="badge" id="navTaxCount">0</span>
+      </button>
       <button class="nav-btn" data-act="nav" data-page="tax">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.5 4.5h13v15h-13z"/><path d="M8.5 8.5h7M8.5 12h3M8.5 15.5h3M14.5 15.2h.01"/></svg></span>
         세금 계산
@@ -717,6 +722,7 @@ button.sync-badge:hover{background:var(--panel-2)}
       <section id="page-products" class="page" hidden></section>
       <section id="page-fixed" class="page" hidden></section>
       <section id="page-tax" class="page" hidden></section>
+      <section id="page-taxdocs" class="page" hidden></section>
       <section id="page-buy_irasshaimase" class="page" hidden></section>
       <section id="page-buy_japanpara" class="page" hidden></section>
       <section id="page-buy_choegoya" class="page" hidden></section>
@@ -1214,6 +1220,7 @@ var SALES_VAT_RATE = 1.5;      // 간이과세 매출세 (%)
 var FOCUS_PAGES = ['buy_irasshaimase', 'buy_japanpara', 'buy_choegoya', 'personal', 'gift', 'outsource'];
 var STATUS_LABEL = { done: '정산완료', pending: '정산대기', unpaid: '미수' };
 var EVIDENCE = ['없음', '세금계산서', '현금영수증', '카드영수증', '개인통관', '기타증빙'];
+var TAXDOC_KINDS = ['수입', '일반', '영수증', '인보이스', '정산내역서', '충전내역', '사업행정', '기타'];
 var DEDUCTIBLE_EVIDENCE = ['세금계산서', '현금영수증', '카드영수증'];
 
 var DONUT_COLORS = ['#F97316', '#FB923C', '#EA580C', '#E07A5F', '#B4752C', '#7E9E6A', '#A3B18A', '#D4A373', '#9A6B4F', '#E9C46A'];
@@ -1438,6 +1445,7 @@ function defaultState() {
       { id: 'fx_sw', name: '구독 (캡컷·디자인)', amount: 44000, category: 'c_sw', method: 'm_shinhan', day: 5, active: true },
       { id: 'fx_tax', name: '세무 기장료', amount: 110000, category: 'c_tax_fee', method: 'm_kakaobank', day: 10, active: true }
     ],
+    taxDocs: [],
     ui: {
       page: 'dashboard',
       period: 'month',
@@ -1451,6 +1459,7 @@ function defaultState() {
       vatSales: true,
       prodQ: '',
       ledger: { q: '', kind: 'all', channel: 'all', method: 'all', category: 'all', evidence: 'all', status: 'all', scope: 'period' },
+      taxdocs: { q: '', ym: 'all', vendor: 'all', att: 'all', sort: 'desc' },
       calc: { buyPrice: 1799, qty: 50, ship: 68000, etc: 42000, sell: 25000, feeRate: 5.5, pack: 1200 }
     },
     createdAt: nowISO(),
@@ -1730,6 +1739,7 @@ function normalizeState(raw) {
       active: f.active !== false
     };
   });
+  s.taxDocs = normalizeTaxDocs(raw.taxDocs);
   return s;
 }
 
@@ -2191,6 +2201,14 @@ function attResizeImage(file, maxSide, cb) {
 /* 목록에 추가 (ctx: draft = 거래 모달, modal = 증빙파일 모달) */
 function attAttach(ctx, txId, added) {
   if (!added || !added.length) return;
+  if (ctx === 'taxdoc') {
+    var td = findTaxDoc(txId);
+    if (!td) { toast('서류를 찾지 못했어요'); return; }
+    td.attachments = taxDocAttachments(td).concat(added);
+    save(true);
+    attAfterChange(txId);
+    return;
+  }
   if (ctx === 'draft') {
     added.forEach(function (a) { attDraft.list.push(a); attDraft.created.push(a); });
     renderAttBlock();
@@ -2205,12 +2223,16 @@ function attAttach(ctx, txId, added) {
 
 /* 모달/표를 다시 그림 */
 function attAfterChange(txId) {
-  if (document.getElementById('att-modal')) renderAttachModal(txId);
+  if (document.getElementById('att-modal')) {
+    if (findTaxDoc(txId)) renderTaxDocAttModal(txId);
+    else renderAttachModal(txId);
+  }
   refreshTableInPlace();
 }
 
 function refreshTableInPlace() {
-  if (FOCUS_TABS[state.ui.page]) renderFocus(state.ui.page);
+  if (state.ui.page === 'taxdocs') renderTaxDocs();
+  else if (FOCUS_TABS[state.ui.page]) renderFocus(state.ui.page);
   else if (state.ui.page === 'ledger') renderLedgerTable();
   else if (state.ui.page === 'dashboard') renderDashboard();
 }
@@ -2302,11 +2324,25 @@ function attFindInList(list, attId) {
 
 function attCtxList(ctx, txId) {
   if (ctx === 'draft') return attDraft.list;
+  if (ctx === 'taxdoc') return taxDocAttachments(findTaxDoc(txId));
   return txAttachments(findTx(txId));
 }
 
 /* 첨부 하나를 목록에서 빼고(드라이브 파일도 함께 정리) */
 function attRemove(ctx, txId, attId, silent) {
+  if (ctx === 'taxdoc') {
+    var d = findTaxDoc(txId);
+    if (!d) return;
+    var att0 = attFindInList(taxDocAttachments(d), attId);
+    if (!att0) return;
+    if (!silent && !confirm('「' + attName(att0) + '」 첨부를 지울까요?' + (att0.driveId ? '\n구글 드라이브의 파일도 함께 휴지통으로 보냅니다.' : ''))) return;
+    d.attachments = taxDocAttachments(d).filter(function (x) { return x.id !== attId; });
+    save(true);
+    attAfterChange(txId);
+    if (att0.driveId && WEBAPP) attDeleteRemote(att0.driveId);
+    toast('첨부를 지웠어요');
+    return;
+  }
   var list = ctx === 'draft' ? attDraft.list : txAttachments(findTx(txId));
   var att = attFindInList(list, attId);
   if (!att) return;
@@ -2516,6 +2552,7 @@ var PAGE_META = {
   products: { title: '상품별 원가표', sub: '상품마다 사입 원가·판매가·마진을 한눈에' },
   fixed: { title: '고정비·반복지출', sub: '매달 나가는 돈은 한 번에, 사입 마진은 계산기로' },
   tax: { title: '세금 계산', sub: '간이과세자 기준 예상 부가세와 소득' },
+  taxdocs: { title: '세금·증빙', sub: '세금계산서·수입신고필증·인보이스를 날짜별로 모아 두는 곳' },
   settings: { title: '데이터·설정', sub: '사업자 정보, 항목 관리, 백업' }
 };
 
@@ -2577,6 +2614,8 @@ function renderNav() {
   if (badge) badge.textContent = String(state.tx.length);
   var pbadge = $('#navProductCount');
   if (pbadge) pbadge.textContent = String((state.products || []).length);
+  var tbadge = $('#navTaxCount');
+  if (tbadge) tbadge.textContent = String((state.taxDocs || []).length);
   var owner = $('#ownerLine');
   if (owner) {
     var ownerBits = [];
@@ -2630,6 +2669,7 @@ function render() {
   else if (state.ui.page === 'products') renderProducts();
   else if (state.ui.page === 'fixed') renderFixed();
   else if (state.ui.page === 'tax') renderTax();
+  else if (state.ui.page === 'taxdocs') renderTaxDocs();
   else if (state.ui.page === 'settings') renderSettings();
   else if (FOCUS_TABS[state.ui.page]) renderFocus(state.ui.page);
 }
@@ -3832,6 +3872,376 @@ function renderTax() {
   el.innerHTML = html.join('');
 }
 
+/* ---------- 11-1. 세금·증빙 서류 ---------- */
+function taxDocAttachments(d) { return (d && Array.isArray(d.attachments)) ? d.attachments : []; }
+
+function normalizeTaxDocs(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(function (d) {
+    return d && (d.date || d.vendor || d.total);
+  }).map(function (d) {
+    var supply = Math.max(0, Math.round(num(d.supply)));
+    var vat = Math.round(num(d.vat));
+    var total = Math.round(num(d.total));
+    if (!total) total = supply + vat;
+    var kind = TAXDOC_KINDS.indexOf(d.kind) >= 0 ? d.kind : '기타';
+    return {
+      id: d.id || uid('td'),
+      date: String(d.date || todayISO()).slice(0, 10),
+      vendor: String(d.vendor == null ? '' : d.vendor).trim(),
+      kind: kind,
+      supply: supply,
+      vat: vat,
+      total: total,
+      approval: String(d.approval == null ? '' : d.approval).trim(),
+      note: String(d.note == null ? '' : d.note).trim(),
+      item: String(d.item == null ? '' : d.item).trim(),
+      vendorNo: String(d.vendorNo == null ? '' : d.vendorNo).trim(),
+      taxType: String(d.taxType == null ? '' : d.taxType).trim(),
+      source: d.source === 'hometax' ? 'hometax' : 'manual',
+      attachments: normalizeAttachments(d.attachments),
+      createdAt: d.createdAt || nowISO()
+    };
+  });
+}
+
+function findTaxDoc(id) {
+  for (var i = 0; i < state.taxDocs.length; i++) if (state.taxDocs[i].id === id) return state.taxDocs[i];
+  return null;
+}
+
+function taxDocTotal(list) {
+  return sum(list || [], function (d) { return Number(d.total) || 0; });
+}
+
+function taxDocAttCount(list) {
+  var n = 0;
+  (list || []).forEach(function (d) { if (taxDocAttachments(d).length) n++; });
+  return n;
+}
+
+function taxDocMonths() {
+  var seen = {}, out = [];
+  state.taxDocs.forEach(function (d) {
+    var ym = ymOf(d.date);
+    if (ym && !seen[ym]) { seen[ym] = true; out.push(ym); }
+  });
+  return out.sort().reverse();
+}
+
+function taxDocVendors() {
+  var seen = {}, out = [];
+  state.taxDocs.forEach(function (d) {
+    var v = d.vendor || '(거래처 없음)';
+    if (!seen[v]) { seen[v] = true; out.push(v); }
+  });
+  return out.sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+}
+
+function filteredTaxDocs() {
+  var f = state.ui.taxdocs || {};
+  var q = String(f.q || '').trim().toLowerCase();
+  var list = state.taxDocs.filter(function (d) {
+    if (f.ym && f.ym !== 'all' && ymOf(d.date) !== f.ym) return false;
+    if (f.vendor && f.vendor !== 'all') {
+      if ((d.vendor || '(거래처 없음)') !== f.vendor) return false;
+    }
+    if (f.att === 'yes' && !taxDocAttachments(d).length) return false;
+    if (f.att === 'no' && taxDocAttachments(d).length) return false;
+    if (q) {
+      var hay = [d.vendor, d.approval, d.note, d.item, d.vendorNo, d.kind, taxDocAttachments(d).map(attName).join(' ')].join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  return sortBy(list, function (d) { return d.date + '|' + (d.createdAt || ''); }, f.sort === 'asc' ? 'asc' : 'desc');
+}
+
+function taxDocKindPill(d) {
+  var cls = d.kind === '수입' ? 'purchase' : (d.kind === '일반' ? 'expense' : 'done');
+  return '<span class="pill ' + cls + '">' + esc(d.kind) + '</span>';
+}
+
+function taxDocAttBadge(d) {
+  var list = taxDocAttachments(d);
+  if (!list.length) {
+    return '<button type="button" class="att-chip empty" data-act="td-att" data-id="' + esc(d.id) + '" title="증빙 서류를 붙이면 여기서 바로 열 수 있어요">📎 첨부</button>';
+  }
+  var label = list.length === 1 ? attName(list[0]) : list.length + '건';
+  var tip = list.map(attName).join(' · ');
+  return '<button type="button" class="att-chip" data-act="td-att" data-id="' + esc(d.id) + '" title="' + esc(tip) + '">📎 <span class="nm">' + esc(label) + '</span></button>';
+}
+
+function taxDocSearchText(d) {
+  return [d.vendor, d.approval, d.note, d.item, d.vendorNo].join(' ');
+}
+
+function renderTaxDocs() {
+  var el = $('#page-taxdocs');
+  if (!el) return;
+  var f = state.ui.taxdocs || { q: '', ym: 'all', vendor: 'all', att: 'all', sort: 'desc' };
+  var all = state.taxDocs;
+  var totalAmt = taxDocTotal(all);
+  var totalSupply = sum(all, function (d) { return d.supply; });
+  var totalVat = sum(all, function (d) { return d.vat; });
+  var attached = taxDocAttCount(all);
+  var missing = all.length - attached;
+
+  var html = [];
+  html.push('<div class="stack">');
+  html.push('<div class="note"><span class="ni">ⓘ</span><div><b>세금계산서·수입신고필증·인보이스</b>를 날짜별로 모아 두는 서랍입니다. 행마다 <b>📎 첨부</b>를 눌러 서류를 붙이면 구글 드라이브에 저장되고 어느 컴퓨터에서나 열 수 있어요. 홈택스에서 내려받은 매입 전자세금계산서와 직접 받은 종이 영수증·인보이스를 함께 둘 수 있습니다.</div></div>');
+
+  html.push('<div class="kpis" style="grid-template-columns:repeat(5,minmax(0,1fr))">');
+  html.push(kpiCard({ label: '서류 건수', dot: 'var(--accent)', value: nf(all.length) + '건', sub: '홈택스 ' + nf(all.filter(function (d) { return d.source === 'hometax'; }).length) + '건 · 직접 추가 ' + nf(all.filter(function (d) { return d.source !== 'hometax'; }).length) + '건' }));
+  html.push(kpiCard({ label: '합계금액', value: won(totalAmt), sub: '공급가액 + 부가세' }));
+  html.push(kpiCard({ label: '공급가액', value: won(totalSupply), sub: '세금계산서 기준' }));
+  html.push(kpiCard({ label: '부가세', value: won(totalVat), sub: '매입세액' }));
+  html.push(kpiCard({ label: '증빙 첨부', accent: missing > 0, value: nf(attached) + ' / ' + nf(all.length), sub: missing ? '미첨부 ' + nf(missing) + '건' : '전부 첨부됨' }));
+  html.push('</div>');
+
+  html.push('<div class="card"><div class="card-body">');
+  html.push('<div class="filters">');
+  html.push('<div class="field grow"><label for="tdq">검색</label><input id="tdq" type="search" placeholder="거래처 · 승인번호 · 비고 · 파일명" value="' + esc(f.q) + '" data-act="taxdoc-q"></div>');
+  html.push('<div class="field"><label for="tdym">월</label><select id="tdym" data-act="taxdoc-filter" data-key="ym"><option value="all"' + (f.ym === 'all' ? ' selected' : '') + '>전체</option>' +
+    taxDocMonths().map(function (ym) {
+      return '<option value="' + esc(ym) + '"' + (f.ym === ym ? ' selected' : '') + '>' + esc(ym.slice(0, 4) + '년 ' + Number(ym.slice(5, 7)) + '월') + '</option>';
+    }).join('') + '</select></div>');
+  html.push('<div class="field"><label for="tdvendor">거래처</label><select id="tdvendor" data-act="taxdoc-filter" data-key="vendor"><option value="all"' + (f.vendor === 'all' ? ' selected' : '') + '>전체</option>' +
+    taxDocVendors().map(function (v) {
+      return '<option value="' + esc(v) + '"' + (f.vendor === v ? ' selected' : '') + '>' + esc(v) + '</option>';
+    }).join('') + '</select></div>');
+  html.push('<div class="field"><label for="tdatt">증빙</label><select id="tdatt" data-act="taxdoc-filter" data-key="att">' +
+    '<option value="all"' + (f.att === 'all' ? ' selected' : '') + '>전체</option>' +
+    '<option value="yes"' + (f.att === 'yes' ? ' selected' : '') + '>첨부완료</option>' +
+    '<option value="no"' + (f.att === 'no' ? ' selected' : '') + '>미첨부</option></select></div>');
+  html.push('<div class="field"><label for="tdsort">정렬</label><select id="tdsort" data-act="taxdoc-filter" data-key="sort">' +
+    '<option value="desc"' + (f.sort === 'desc' ? ' selected' : '') + '>최신순</option>' +
+    '<option value="asc"' + (f.sort === 'asc' ? ' selected' : '') + '>과거순</option></select></div>');
+  html.push('<button class="btn" data-act="td-reset">필터 초기화</button>');
+  html.push('</div>');
+  html.push('</div></div>');
+
+  html.push('<div class="card"><div class="card-head"><h2>서류 목록</h2>' +
+    '<div class="hint" id="td-summary"></div>' +
+    '<button class="btn btn-primary btn-sm" data-act="td-new" style="margin-left:10px">+ 새 증빙/서류 추가</button>' +
+    '<button class="btn btn-sm" data-act="td-csv" title="현재 필터 기준 CSV">CSV 내보내기</button></div>' +
+    '<div class="card-body" style="padding-top:10px" id="td-table-wrap"></div></div>');
+
+  html.push('</div>');
+  el.innerHTML = html.join('');
+  renderTaxDocsTable();
+}
+
+function taxDocTableHtml(list) {
+  if (!list.length) {
+    return '<div class="empty" style="border:0;background:transparent">' +
+      '<div class="em-mascot sm" style="margin-bottom:6px">' + MASCOT_SVG + '</div>' +
+      '<div class="em-title">이 조건에 맞는 서류가 없어요</div>' +
+      '<p>필터를 풀거나 <b>+ 새 증빙/서류 추가</b>로 종이 영수증·인보이스를 직접 넣어 보세요.</p>' +
+      '<div class="em-actions"><button class="btn" data-act="td-reset">필터 초기화</button><button class="btn btn-primary" data-act="td-new">+ 새 증빙/서류 추가</button></div></div>';
+  }
+  var LIMIT = 400;
+  var rows = list.slice(0, LIMIT);
+  var html = [];
+  html.push('<div class="table-scroll"><table class="tbl"><thead><tr>' +
+    '<th>작성일자</th><th>거래처</th><th>구분</th><th class="r">공급가액</th><th class="r">부가세</th><th class="r">합계금액</th><th>승인번호·비고</th><th>증빙파일</th><th></th>' +
+    '</tr></thead><tbody>');
+  rows.forEach(function (d) {
+    var meta = [];
+    if (d.approval) meta.push('<span class="tiny muted">' + esc(d.approval) + '</span>');
+    if (d.source === 'hometax') meta.push('<span class="pill tag">홈택스</span>');
+    if (d.taxType) meta.push('<span class="tiny muted">' + esc(d.taxType) + '</span>');
+    var noteHtml = d.note ? '<span class="memo" title="' + esc(d.note) + '">' + esc(d.note) + '</span>' : '';
+    var itemHtml = d.item ? '<span class="tiny muted">' + esc(d.item) + '</span>' : '';
+    html.push('<tr>' +
+      '<td class="nowrap"><span class="num">' + dateKo(d.date) + '</span> <span class="muted tiny">' + weekdayKo(d.date) + '</span></td>' +
+      '<td class="nowrap">' + (d.vendor ? esc(d.vendor) : '<span class="muted">-</span>') + (d.vendorNo ? '<div class="tiny muted">' + esc(d.vendorNo) + '</div>' : '') + '</td>' +
+      '<td>' + taxDocKindPill(d) + '</td>' +
+      '<td class="r num">' + nf(d.supply) + '</td>' +
+      '<td class="r num">' + nf(d.vat) + '</td>' +
+      '<td class="r num" style="font-weight:650">' + nf(d.total) + '</td>' +
+      '<td>' + (meta.length ? '<div>' + meta.join(' ') + '</div>' : '') + noteHtml + itemHtml + '</td>' +
+      '<td class="nowrap">' + taxDocAttBadge(d) + '</td>' +
+      '<td><div class="row-actions">' +
+      '<button data-act="td-edit" data-id="' + esc(d.id) + '" title="수정" aria-label="수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>' +
+      '<button class="danger" data-act="td-del" data-id="' + esc(d.id) + '" title="삭제" aria-label="삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg></button>' +
+      '</div></td></tr>');
+  });
+  html.push('</tbody><tfoot><tr><td colspan="3">합계 (표시된 ' + rows.length + '건)</td>' +
+    '<td class="r num">' + nf(sum(rows, function (d) { return d.supply; })) + '</td>' +
+    '<td class="r num">' + nf(sum(rows, function (d) { return d.vat; })) + '</td>' +
+    '<td class="r num">' + nf(sum(rows, function (d) { return d.total; })) + '</td><td colspan="3"></td></tr></tfoot></table></div>');
+  if (list.length > LIMIT) html.push('<div class="tiny muted" style="margin-top:8px">' + LIMIT + '건까지만 표시합니다. 검색으로 좁혀 보세요.</div>');
+  return html.join('');
+}
+
+function renderTaxDocsTable() {
+  var wrap = $('#td-table-wrap');
+  var sumEl = $('#td-summary');
+  if (!wrap) return;
+  var prevBox = wrap.querySelector('.table-scroll');
+  var prevScroll = prevBox ? prevBox.scrollTop : 0;
+  var list = filteredTaxDocs();
+  if (sumEl) {
+    sumEl.innerHTML = '<b>' + list.length + '건</b> · 합계 ' + nf(taxDocTotal(list)) + ' · 증빙 첨부 ' + taxDocAttCount(list) + '건';
+  }
+  wrap.innerHTML = taxDocTableHtml(list);
+  if (prevScroll) {
+    var boxNow = wrap.querySelector('.table-scroll');
+    if (boxNow) boxNow.scrollTop = prevScroll;
+  }
+}
+
+/* --- 서류 추가/수정 모달 --- */
+function openTaxDocModal(id) {
+  var d = id ? findTaxDoc(id) : null;
+  var isNew = !d;
+  var date = d ? d.date : (anchorYM() === todayISO().slice(0, 7) ? todayISO() : anchorYM() + '-01');
+  var html = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="td-title">' +
+    '<form id="td-form" novalidate>' +
+    '<div class="modal-head"><h2 id="td-title">' + (isNew ? '새 증빙·서류 추가' : '서류 수정') + '</h2>' +
+    '<button type="button" class="x" data-act="close-modal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body"><div class="form-grid">' +
+    '<div class="field"><label for="td-date">작성일자</label><input id="td-date" type="date" value="' + esc(date) + '" required></div>' +
+    '<div class="field"><label for="td-kind">구분</label><select id="td-kind">' +
+    TAXDOC_KINDS.map(function (k) { return '<option value="' + esc(k) + '"' + (d && d.kind === k ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') +
+    '</select></div>' +
+    '<div class="field span2"><label for="td-vendor">거래처·상호</label><input id="td-vendor" type="text" placeholder="예: 인천공항세관, 관세법인 우신, 아마존" value="' + esc(d ? d.vendor : '') + '"></div>' +
+    '<div class="field"><label for="td-supply">공급가액</label><div class="amount-wrap"><input id="td-supply" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="' + (d ? d.supply : '') + '"><span class="unit">원</span></div></div>' +
+    '<div class="field"><label for="td-vat">부가세</label><div class="amount-wrap"><input id="td-vat" type="number" step="1" inputmode="numeric" placeholder="0" value="' + (d ? d.vat : '') + '"><span class="unit">원</span></div></div>' +
+    '<div class="field"><label for="td-total">합계금액</label><div class="amount-wrap"><input id="td-total" type="number" min="0" step="1" inputmode="numeric" placeholder="비우면 공급가액+부가세" value="' + (d ? d.total : '') + '"><span class="unit">원</span></div></div>' +
+    '<div class="field"><label for="td-approval">승인번호</label><input id="td-approval" type="text" placeholder="전자세금계산서 승인번호" value="' + esc(d ? d.approval : '') + '"></div>' +
+    '<div class="field span2"><label for="td-note">비고</label><input id="td-note" type="text" placeholder="예: 수입신고번호 44669-26-TC8497M · 통관수수료" value="' + esc(d ? d.note : '') + '"></div>' +
+    '<div class="field span2"><label for="td-item">품목·내용</label><input id="td-item" type="text" placeholder="예: CALENDARS, 택배운송료, 판매수수료" value="' + esc(d ? d.item : '') + '"></div>' +
+    '</div>' +
+    '<div class="note" style="margin-top:14px"><span class="ni">•</span><div>파일은 저장한 뒤 목록의 <b>📎 첨부</b>를 눌러 붙이면 됩니다. 홈택스에서 내려받은 세금계산서·수입신고필증·인보이스 PDF를 그대로 넣어 두세요.</div></div>' +
+    '</div>' +
+    '<div class="modal-foot">' +
+    (isNew ? '' : '<button type="button" class="btn btn-danger left" data-act="td-del" data-id="' + esc(d.id) + '">삭제</button>') +
+    '<button type="button" class="btn" data-act="close-modal">취소</button>' +
+    '<button type="submit" class="btn btn-primary">' + (isNew ? '저장' : '수정 저장') + '</button>' +
+    '</div></form></div>';
+  openModal(html);
+  var form = $('#td-form');
+  if (form) form.dataset.editId = d ? d.id : '';
+  var sup = $('#td-supply'), vat = $('#td-vat');
+  if (sup && vat) {
+    var auto = function () {
+      var box = $('#td-total');
+      if (!box) return;
+      var t = Math.round(num(sup.value)) + Math.round(num(vat.value));
+      if (!box.value || form.dataset.autoTotal !== '0') box.value = t ? String(t) : '';
+    };
+    sup.addEventListener('input', auto);
+    vat.addEventListener('input', auto);
+  }
+  var amtEl = $('#td-supply');
+  if (amtEl && isNew) { try { amtEl.focus(); amtEl.select(); } catch (e) {} }
+}
+
+function saveTaxDocForm() {
+  var form = $('#td-form');
+  if (!form) return;
+  var date = $('#td-date') ? $('#td-date').value : '';
+  if (!date) { toast('작성일자를 넣어 주세요'); return; }
+  var supply = Math.max(0, Math.round(num($('#td-supply') ? $('#td-supply').value : 0)));
+  var vat = Math.round(num($('#td-vat') ? $('#td-vat').value : 0));
+  var totalRaw = $('#td-total') ? $('#td-total').value : '';
+  var total = totalRaw === '' ? supply + vat : Math.max(0, Math.round(num(totalRaw)));
+  var vendor = $('#td-vendor') ? $('#td-vendor').value.trim() : '';
+  if (!vendor && !total) { toast('거래처나 금액 중 하나는 넣어 주세요'); return; }
+  var editId = form.dataset.editId || '';
+  var rec = {
+    date: date,
+    vendor: vendor,
+    kind: $('#td-kind') ? $('#td-kind').value : '기타',
+    supply: supply,
+    vat: vat,
+    total: total,
+    approval: $('#td-approval') ? $('#td-approval').value.trim() : '',
+    note: $('#td-note') ? $('#td-note').value.trim() : '',
+    item: $('#td-item') ? $('#td-item').value.trim() : ''
+  };
+  var existing = editId ? findTaxDoc(editId) : null;
+  if (existing) {
+    for (var k in rec) if (Object.prototype.hasOwnProperty.call(rec, k)) existing[k] = rec[k];
+  } else {
+    rec.id = uid('td');
+    rec.vendorNo = '';
+    rec.taxType = '';
+    rec.source = 'manual';
+    rec.attachments = [];
+    rec.createdAt = nowISO();
+    state.taxDocs.push(rec);
+  }
+  save(true);
+  closeModal();
+  renderTaxDocs();
+  toast(existing ? '서류를 고쳤어요 ✏️' : '서류를 추가했어요 📄');
+}
+
+function deleteTaxDoc(id) {
+  var d = findTaxDoc(id);
+  if (!d) return false;
+  var desc = dateKo(d.date) + ' ' + (d.vendor || '(거래처 없음)') + ' ' + won(d.total);
+  var files = taxDocAttachments(d).length;
+  if (!confirm('이 서류를 지울까요?\n' + desc + (files ? '\n붙인 파일 ' + files + '건은 드라이브에 그대로 남습니다.' : ''))) return false;
+  state.taxDocs = state.taxDocs.filter(function (x) { return x.id !== id; });
+  save(true);
+  renderTaxDocs();
+  toast('서류를 지웠어요 🍂');
+  return true;
+}
+
+/* --- 서류 첨부 모달 --- */
+function taxDocAttInnerHtml(d) {
+  var list = taxDocAttachments(d);
+  var html = [];
+  html.push('<div class="att-block">');
+  html.push('<div class="att-head-row"><span class="lab">붙인 파일 <span class="items-count">' + (list.length ? list.length + '건' : '0건') + '</span></span>' +
+    '<span class="tiny muted">' + (WEBAPP ? '구글 드라이브에 저장되어 어느 컴퓨터에서나 열립니다' : '이 컴퓨터에 저장됨') + '</span></div>');
+  html.push('<div class="att-list">' + attListHtml(list, 'taxdoc', d.id) + '</div>');
+  html.push(attDropHtml('taxdoc', d.id));
+  html.push('<div class="att-saved-note">세금계산서·수입신고필증·납부영수증·인보이스 같은 서류를 붙여 두면 나중에 날짜로 다시 찾기 쉬워요. 서류 행을 지워도 드라이브의 파일은 폴더에 그대로 남습니다.</div>');
+  html.push('</div>');
+  return html.join('');
+}
+
+function openTaxDocAttModal(id) {
+  var d = findTaxDoc(id);
+  if (!d) { toast('서류를 찾지 못했어요'); return; }
+  var html = '<div class="modal att-modal" id="att-modal" role="dialog" aria-modal="true" aria-labelledby="att-title">' +
+    '<div class="modal-head"><h2 id="att-title">📎 증빙파일</h2>' +
+    '<button type="button" class="x" data-act="close-modal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body" id="att-modal-body">' + taxDocAttInnerHtml(d) + '</div>' +
+    '<div class="modal-foot"><span class="tiny muted" style="margin-right:auto">' + esc(d.vendor || '(거래처 없음)') + ' · ' + dateKo(d.date) + ' · ' + won(d.total) + '</span>' +
+    '<button type="button" class="btn" data-act="close-modal">닫기</button></div>' +
+    '</div>';
+  openModal(html);
+}
+
+function renderTaxDocAttModal(id) {
+  var body = document.getElementById('att-modal-body');
+  var d = findTaxDoc(id);
+  if (!body || !d) return;
+  body.innerHTML = taxDocAttInnerHtml(d);
+}
+
+function exportTaxDocsCSV() {
+  var list = sortBy(filteredTaxDocs(), function (d) { return d.date + '|' + (d.createdAt || ''); }, 'asc');
+  var header = ['작성일자', '거래처', '구분', '공급가액', '부가세', '합계금액', '승인번호', '비고', '품목', '출처', '증빙파일'];
+  var lines = [header.map(csvCell).join(',')];
+  list.forEach(function (d) {
+    lines.push([
+      d.date, d.vendor, d.kind, d.supply, d.vat, d.total, d.approval, d.note, d.item,
+      d.source === 'hometax' ? '홈택스' : '직접 추가',
+      taxDocAttachments(d).map(function (a) { return attName(a) + ' ' + (a.url || ''); }).join(' / ')
+    ].map(csvCell).join(','));
+  });
+  download(safeFileName('병태의숲_세금증빙_' + todayISO()) + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast(list.length + '건 CSV로 내려받았어요');
+}
+
 /* ---------- 12. 데이터·설정 ---------- */
 function renderSettings() {
   var el = $('#page-settings');
@@ -4820,6 +5230,32 @@ function wireEvents() {
         save();
         renderLedger();
         break;
+      case 'td-new':
+        e.preventDefault();
+        openTaxDocModal(null);
+        break;
+      case 'td-edit':
+        e.preventDefault();
+        openTaxDocModal(node.dataset.id);
+        break;
+      case 'td-del':
+        e.preventDefault();
+        if (deleteTaxDoc(node.dataset.id)) closeModal();
+        break;
+      case 'td-att':
+        e.preventDefault();
+        openTaxDocAttModal(node.dataset.id);
+        break;
+      case 'td-reset':
+        e.preventDefault();
+        state.ui.taxdocs = { q: '', ym: 'all', vendor: 'all', att: 'all', sort: 'desc' };
+        save();
+        renderTaxDocs();
+        break;
+      case 'td-csv':
+        e.preventDefault();
+        exportTaxDocsCSV();
+        break;
       case 'new-fixed':
         openFixedModal(null);
         break;
@@ -4936,6 +5372,12 @@ function wireEvents() {
       txRecalcItems();
       return;
     }
+    if (t.matches('[data-act="taxdoc-filter"]')) {
+      state.ui.taxdocs[t.dataset.key] = t.value;
+      save();
+      renderTaxDocs();
+      return;
+    }
     if (t.matches('[data-act="ledger-filter"]')) {
       state.ui.ledger[t.dataset.key] = t.value;
       save();
@@ -5031,6 +5473,12 @@ function wireEvents() {
       window.__pqTimer = setTimeout(function () { save(); renderProductTable(); }, 160);
       return;
     }
+    if (t.matches('[data-act="taxdoc-q"]')) {
+      state.ui.taxdocs.q = t.value;
+      if (window.__tdqTimer) clearTimeout(window.__tdqTimer);
+      window.__tdqTimer = setTimeout(function () { save(); renderTaxDocsTable(); }, 160);
+      return;
+    }
     if (t.matches('[data-act="ledger-q"]')) {
       state.ui.ledger.q = t.value;
       if (window.__qTimer) clearTimeout(window.__qTimer);
@@ -5049,6 +5497,9 @@ function wireEvents() {
     if (e.target.id === 'tx-form') {
       e.preventDefault();
       saveTxForm();
+    } else if (e.target.id === 'td-form') {
+      e.preventDefault();
+      saveTaxDocForm();
     } else if (e.target.id === 'fixed-form') {
       e.preventDefault();
       saveFixedForm();
@@ -5197,7 +5648,8 @@ function txLean(list) {
 function syncPayloadState() {
   return {
     version: state.version, biz: state.biz, channels: state.channels, methods: state.methods,
-    categories: state.categories, tx: txLean(state.tx), products: state.products, fixed: state.fixed, ui: state.ui,
+    categories: state.categories, tx: txLean(state.tx), products: state.products, fixed: state.fixed,
+    taxDocs: state.taxDocs, ui: state.ui,
     createdAt: state.createdAt, updatedAt: state.updatedAt, lastBackupAt: state.lastBackupAt
   };
 }
