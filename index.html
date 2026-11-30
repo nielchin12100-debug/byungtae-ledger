@@ -2729,6 +2729,7 @@ function render() {
 function goPage(page) {
   state.ui.page = page;
   if (page === 'tax') state.ui.period = 'year';
+  if (page === 'personal_ledger') state.ui.period = 'month';
   save();
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
