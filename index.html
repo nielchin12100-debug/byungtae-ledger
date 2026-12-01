@@ -2847,11 +2847,11 @@ function renderDashboard() {
     sub: '매출 − 사입 − 경비' + (tt.sale > 0 ? ' · 매출 대비 <b>' + pct(tt.margin, 1) + '</b>' : '')
   }));
   html.push(kpiCard({
-    label: '순이익 (원가표)', accent: true, value: pnl.sold ? won(pnl.net) : '0원',
-    tone: pnl.sold && pnl.net < 0 ? 'var(--danger)' : '',
+    label: '순이익 (원가표)', accent: true, value: pnl.sold ? won(pnlNet(pnl, tt.expense)) : '0원',
+    tone: pnl.sold && pnlNet(pnl, tt.expense) < 0 ? 'var(--danger)' : '',
     sub: pnl.sold
-      ? '전체 누적 · 상품 순이익 ' + shortWon(pnl.profit) + ' − 경비 ' + shortWon(pnl.expense) +
-        '<span style="display:block;margin-top:3px">판매 ' + nf(pnl.sold) + '개 기준</span>'
+      ? '상품이익 ' + shortWon(pnl.profit) + ' − 경비 ' + shortWon(tt.expense) +
+        '<span style="display:block;margin-top:3px">판매 ' + nf(pnl.sold) + '개 · 원가표 누적</span>'
       : '원가표에 판매 수량 입력 시 계산 <a href="#" data-act="nav" data-page="products">원가표 →</a>'
   }));
   html.push(kpiCard({
@@ -3130,7 +3130,7 @@ function renderLedgerTable() {
     sumEl.innerHTML =
       '<span style="display:block"><b>' + list.length + '건</b> · 매출 ' + nf(tt.sale) + ' · 사입 ' + nf(tt.purchase) + ' · 경비 ' + nf(tt.expense) +
       ' · <b>현금 흐름 ' + nf(tt.profit) + '</b></span>' +
-      '<span style="display:block;margin-top:2px" title="원가표 판매 수량 기준 · 기간과 무관한 전체 누적">순이익(원가표 기준 · 전체 누적) <b>' + (pnlNow.sold ? nf(pnlNow.net) + '원' : '-') + '</b></span>';
+      '<span style="display:block;margin-top:2px" title="원가표 판매 수량 기준(상품이익은 누적) − 경비는 이 목록 기준">순이익(원가표 기준) <b>' + (pnlNow.sold ? nf(pnlNet(pnlNow, tt.expense)) + '원' : '-') + '</b></span>';
   }
   wrap.innerHTML = ledgerTableHtml(list, {});
   if (prevScroll) {
@@ -3309,7 +3309,7 @@ function marginClass(m) { return m >= 20 ? 'ok' : (m >= 10 ? 'warn' : 'bad'); }
    원가표의 판매 수량은 월 구분이 없어서 전체 누적 기준으로 집계한다. */
 function pnlTotals() {
   var all = state.products || [];
-  var o = { sold: 0, count: 0, revenue: 0, cost: 0, fee: 0, profit: 0, noSell: 0, expense: 0, net: 0, margin: 0 };
+  var o = { sold: 0, count: 0, revenue: 0, cost: 0, fee: 0, profit: 0, noSell: 0, margin: 0 };
   all.forEach(function (p) {
     var q = productSoldQty(p);
     if (!q) return;
@@ -3321,12 +3321,13 @@ function pnlTotals() {
     o.fee += productFee(p) * q;
     o.profit += productProfit(p) * q;
   });
-  o.expense = sum(state.tx, function (t) {
-    return (t.kind === 'expense' || t.kind === 'gift') ? Math.round(Number(t.amount) || 0) : 0;
-  });
-  o.net = o.profit - o.expense;
   o.margin = o.revenue > 0 ? (o.profit / o.revenue) * 100 : 0;
   return o;
+}
+/* 최종 장사 손익 = 원가표 상품 순이익(누적) − 경비(보고 있는 기간·필터)
+   판매 수량은 달 구분이 없어 상품이익은 누적이지만, 경비는 현금 흐름과 같은 기간으로 맞춘다. */
+function pnlNet(pnl, periodExpense) {
+  return (pnl ? pnl.profit : 0) - (Math.round(Number(periodExpense) || 0));
 }
 
 function pnlCompareHtml(tt, pnl) {
@@ -3358,10 +3359,10 @@ function pnlCompareHtml(tt, pnl) {
       '</ul>' +
       '<div class="pnl-sum"><span>상품 순이익</span><b style="color:' + (pnl.profit < 0 ? 'var(--danger)' : 'inherit') + '">' + wonSigned(pnl.profit) + '</b></div>' +
       '<ul class="pnl-rows" style="margin-top:9px">' +
-      '<li><span>경비 (전체 누적)</span><b class="neg">' + (pnl.expense ? '−' + won(pnl.expense) : '0원') + '</b></li>' +
+      '<li><span>경비 (' + esc(periodLabelText()) + ')</span><b class="neg">' + (tt.expense ? '−' + won(tt.expense) : '0원') + '</b></li>' +
       '</ul>' +
-      '<div class="pnl-total"><span>최종 순이익</span><b' + (pnl.net < 0 ? ' class="down"' : '') + '>' + wonSigned(pnl.net) + '</b></div>' +
-      '<p class="pnl-note">원가표 판매 수량 <b>' + nf(pnl.sold) + '개</b>(' + nf(pnl.count) + '개 상품) 기준이에요. 사입원가는 결제한 달이 아니라 <b>팔린 상품</b>으로 계산해요' +
+      '<div class="pnl-total"><span>최종 장사 손익</span><b' + (pnlNet(pnl, tt.expense) < 0 ? ' class="down"' : '') + '>' + wonSigned(pnlNet(pnl, tt.expense)) + '</b></div>' +
+      '<p class="pnl-note">원가표 판매 수량 <b>' + nf(pnl.sold) + '개</b>(' + nf(pnl.count) + '개 상품) 기준이에요. 사입원가는 결제한 달이 아니라 <b>팔린 상품</b>으로 계산하고, 상품이익은 판매 수량 전체 누적, 경비는 지금 보고 있는 기간 기준이에요' +
       (pnl.noSell ? ' · 판매가 미입력 ' + nf(pnl.noSell) + '개 상품은 매출 0으로 잡혀요' : '') + '.</p>';
   } else {
     right = '<div class="pnl-empty">아직 원가표에 <b>판매 수량</b>이 들어간 상품이 없어요. 상품별 원가표에서 판매 개수를 넣으면 그 상품의 <b>사입원가</b>와 <b>그걸로 얻은 이익</b>만 골라 계산해 드려요.</div>' +
@@ -3370,7 +3371,7 @@ function pnlCompareHtml(tt, pnl) {
   }
   html.push('<div class="pnl-col accent">' +
     '<div class="pnl-head"><span class="pnl-tag real">실제 장사 손익</span>' +
-    '<span class="pnl-period">원가표 판매 수량 기준 · 전체 누적</span></div>' +
+    '<span class="pnl-period">원가표 판매 수량 기준 · 상품이익 누적</span></div>' +
     right + '</div>');
 
   html.push('</div></div></div>');
