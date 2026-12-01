@@ -2838,6 +2838,9 @@ function renderTopbar() {
   if (s) s.textContent = meta.sub;
   var lbl = $('#periodLabel');
   if (lbl) lbl.textContent = periodLabelText();
+  // 개인용 가계부에서는 사업 '거래 입력' 단추를 숨깁니다(사업 장부와 섞이지 않게).
+  var newTxBtn = $('[data-act="new-tx"]');
+  if (newTxBtn) newTxBtn.style.display = state.ui.page === 'personal_ledger' ? 'none' : '';
   $$('#periodSwitch button').forEach(function (b) {
     b.setAttribute('aria-pressed', b.dataset.period === state.ui.period ? 'true' : 'false');
   });
