@@ -3320,6 +3320,13 @@ function productMargin(p) {
   return sell > 0 ? (productProfit(p) / sell) * 100 : 0;
 }
 function productSoldQty(p) { return Math.max(0, Math.round(num(p && p.soldQty))); }
+/* 박스·묶음 총 개수. 매입가·원가·판매가·순이익은 모두 '개당' 기준으로 두고,
+   총 사입원가만 이 개수를 곱해 1박스(전체) 금액으로 보여 준다. */
+function productPackQty(p) {
+  var q = Math.round(num(p && p.packQty));
+  return q > 1 ? q : 1;
+}
+function productCostTotal(p) { return productCost(p) * productPackQty(p); }
 function productTotalProfit(p) { return productProfit(p) * productSoldQty(p); }
 function marginClass(m) { return m >= 20 ? 'ok' : (m >= 10 ? 'warn' : 'bad'); }
 
@@ -3469,7 +3476,7 @@ function refreshProductBasis() {
 
 function productNoteHtml() {
   var dutyNow = uiDutyRate();
-  return '팔기 전에 <b>진짜 남는 돈</b>을 계산해 두는 표예요. 엔화는 <b>환율(원/100엔)</b>로 원화 환산하고, 거기에 <b>관세(기본 ' + esc(dutyNow) + '%) → 수입 부가세 10%(과세가격+관세 기준) → 해외배송·관세사비 → 포장·덤비(기본 ' + nf(uiPackDefault()) + '원)</b>까지 넣은 게 <b>총 사입원가</b>예요. 판매할 때는 <b>수수료율 + 간이과세 매출세 1.5%</b>를 함께 빼고 <b>개당 순이익</b>을 냅니다. 마진이 <b>20% 미만</b>이면 주황·빨강으로 표시되고, <b>판매 수량</b>을 넣으면 <b>개당 순이익 × 판매 수량</b>으로 그 상품이 벌어들인 <b>총 순이익</b>까지 보여요.';
+  return '팔기 전에 <b>진짜 남는 돈</b>을 계산해 두는 표예요. 엔화는 <b>환율(원/100엔)</b>로 원화 환산하고, 거기에 <b>관세(기본 ' + esc(dutyNow) + '%) → 수입 부가세 10%(과세가격+관세 기준) → 해외배송·관세사비 → 포장·덤비(기본 ' + nf(uiPackDefault()) + '원)</b>까지 넣은 게 1개당 원가예요. <b>총 사입원가</b>는 박스·묶음 상품이면 <b>매입가(개당) × 박스·묶음 총 개수</b>로 1박스(전체) 금액을 보여 주고, 그 옆 <b>개당 사입원가</b>가 낱개 1개 값이에요(낱개 상품은 두 칸이 같아요). 판매할 때는 <b>수수료율 + 간이과세 매출세 1.5%</b>를 함께 빼고 <b>개당 순이익</b>을 냅니다. 마진이 <b>20% 미만</b>이면 주황·빨강으로 표시되고, <b>판매 수량</b>을 넣으면 <b>개당 순이익 × 판매 수량</b>으로 그 상품이 벌어들인 <b>총 순이익</b>까지 보여요.';
 }
 
 function renderProducts() {
@@ -3551,9 +3558,9 @@ function renderProductTable() {
     return;
   }
   var html = [];
-  html.push('<div class="table-scroll"><table class="tbl" style="min-width:1700px"><thead><tr>' +
+  html.push('<div class="table-scroll"><table class="tbl" style="min-width:1850px"><thead><tr>' +
     '<th>상품명</th><th>주 구매처</th><th class="r">매입가</th><th class="r">관세</th><th class="r">수입<br>부가세</th>' +
-    '<th class="r">배송·<br>관세사</th><th class="r">포장·덤</th><th class="r">총 사입원가</th><th class="r">판매가</th><th class="r">수수료·<br>매출세</th>' +
+    '<th class="r">배송·<br>관세사</th><th class="r">포장·덤</th><th class="r">총 사입원가</th><th class="r">개당<br>사입원가</th><th class="r">판매가</th><th class="r">수수료·<br>매출세</th>' +
     '<th class="r">개당 순이익</th><th class="r">판매 수량</th><th class="r">총 순이익</th><th class="r">마진율</th><th></th></tr></thead><tbody>');
   list.forEach(function (p) {
     var buyWon = productBuyWon(p);
@@ -3570,6 +3577,7 @@ function renderProductTable() {
     var mc = marginClass(m);
     var sold = productSoldQty(p);
     var totalProfit = productTotalProfit(p);
+    var packQty = productPackQty(p);
     var buyCell = p.currency === 'JPY'
       ? '<span class="num">¥' + nf(p.buyPrice) + '</span><span class="memo">' + nf(buyWon) + '원 · 환율 ' + nf(productFx(p)) + '</span>'
       : '<span class="num">' + nf(p.buyPrice) + '</span>';
@@ -3588,7 +3596,10 @@ function renderProductTable() {
       '<td class="r num">' + (vatOn ? nf(impVat) : '<span class="muted">미반영</span>') + '</td>' +
       '<td class="r num">' + (ship ? nf(ship) : '<span class="muted">-</span>') + '</td>' +
       '<td class="r num">' + nf(pack) + (productPackIsDefault(p) ? ' <span class="tiny muted">기본</span>' : '') + '</td>' +
-      '<td class="r num" style="font-weight:750">' + nf(cost) + '</td>' +
+      '<td class="r num" style="font-weight:750">' + nf(cost * packQty) +
+      '<span class="memo" style="display:block;max-width:none">' + (packQty > 1 ? '총 ' + nf(packQty) + '개' : '1개') + '</span></td>' +
+      '<td class="r num">' + nf(cost) +
+      '<span class="memo" style="display:block;max-width:none">' + (packQty > 1 ? '1개당' : '') + '</span></td>' +
       '<td class="r num">' + (num(p.sell) ? nf(p.sell) : '<span class="muted">-</span>') + '</td>' +
       '<td class="r num muted">' + ((num(p.feeRate) || uiVatSalesOn()) ? nf(fee) + ' <span class="tiny">(' + pct(productFeeRate(p), 1) + ')</span>' : '-') + '</td>' +
       '<td class="r num" style="font-weight:750;color:' + (profit < 0 ? 'var(--danger)' : 'inherit') + '">' + nf(profit) + '</td>' +
@@ -3609,7 +3620,7 @@ function renderProductTable() {
   });
   var totalProfit = sum(list, productTotalProfit);
   var totalSold = sum(list, productSoldQty);
-  html.push('</tbody><tfoot><tr><td colspan="11">' + list.length + '개 상품 합계</td>' +
+  html.push('</tbody><tfoot><tr><td colspan="12">' + list.length + '개 상품 합계</td>' +
     '<td class="r num">' + nf(totalSold) + '개</td>' +
     '<td class="r num">' + nf(totalProfit) + '</td>' +
     '<td class="r"><span class="mg ' + marginClass(avgMargin) + '">' + pct(avgMargin, 1) + '</span></td><td></td></tr></tfoot></table></div>');
@@ -3622,7 +3633,7 @@ function renderProductTable() {
 
 function exportProductsCSV() {
   var list = filteredProducts();
-  var header = ['상품명', '옵션·메모', '주 구매처', '매입 통화', '매입가', '환율(원/100엔)', '매입가(원)', '관세율(%)', '관세(원)', '수입 부가세(10%)', '해외배송·관세사비(개당)', '포장·덤비(개당)', '총 사입원가', '판매가', '수수료율(%)', '매출세 포함 수수료·세금(%)', '수수료·세금(원)', '개당 순이익', '판매 수량', '총 순이익', '마진율(%)'];
+  var header = ['상품명', '옵션·메모', '주 구매처', '매입 통화', '매입가', '환율(원/100엔)', '매입가(원)', '관세율(%)', '관세(원)', '수입 부가세(10%)', '해외배송·관세사비(개당)', '포장·덤비(개당)', '총 사입원가(전체)', '개당 사입원가', '박스·묶음 개수', '판매가', '수수료율(%)', '매출세 포함 수수료·세금(%)', '수수료·세금(원)', '개당 순이익', '판매 수량', '총 순이익', '마진율(%)'];
   var lines = [header.map(csvCell).join(',')];
   list.forEach(function (p) {
     var m = productMargin(p);
@@ -3632,7 +3643,8 @@ function exportProductsCSV() {
       productBuyWon(p), productDutyRate(p), productDuty(p),
       productVatImportOn(p) ? productImportVat(p) : '미반영',
       productShip(p), productPack(p) + (productPackIsDefault(p) ? ' (기본)' : ''),
-      productCost(p), num(p.sell), num(p.feeRate), Math.round(productFeeRate(p) * 10) / 10, productFee(p),
+      productCostTotal(p), productCost(p), productPackQty(p),
+      num(p.sell), num(p.feeRate), Math.round(productFeeRate(p) * 10) / 10, productFee(p),
       productProfit(p), productSoldQty(p), productTotalProfit(p), Math.round(m * 10) / 10
     ].map(csvCell).join(','));
   });
@@ -3660,6 +3672,7 @@ function readProductForm() {
     vatIn: vatEl ? !!vatEl.checked : true,
     sell: Math.max(0, num(get('#pd-sell'))),
     feeRate: Math.max(0, num(get('#pd-fee'))),
+    packQty: Math.max(1, Math.round(num(get('#pd-packqty'))) || 1),
     soldQty: Math.max(0, Math.round(num(get('#pd-qty')))),
     memo: get('#pd-memo').trim()
   };
@@ -3686,6 +3699,7 @@ function updateProductCalc() {
     '<div class="bk"><span>해외배송·관세사비</span><b>+' + nf(ship) + '원</b></div>' +
     '<div class="bk"><span>포장·덤비</span><b>+' + nf(pack) + '원' + (productPackIsDefault(p) ? ' <span class="sub">기본</span>' : '') + '</b></div>' +
     '<div class="bk sum"><span>총 사입원가 (개당)</span><b>' + won(cost) + '</b></div>' +
+    (productPackQty(p) > 1 ? '<div class="bk"><span>총 사입원가 (' + nf(productPackQty(p)) + '개 전체)</span><b>' + won(cost * productPackQty(p)) + '</b></div>' : '') +
     '</div>' +
     '<div class="calc-out" style="margin-top:10px">' +
     '<div class="calc-cell"><div class="c-label">판매가 − 수수료·세금 (' + pct(productFeeRate(p), 1) + ')</div><div class="c-val">' + won(Math.max(0, num(p.sell)) - fee) + '<div class="tiny muted" style="margin-top:2px">수수료 ' + esc(num(p.feeRate)) + '% + 매출세 ' + (uiVatSalesOn() ? SALES_VAT_RATE + '%' : '0%') + ' = ' + nf(fee) + '원</div></div></div>' +
@@ -3741,6 +3755,7 @@ function openProductModal(id, preset) {
     sell: preset.sell != null ? preset.sell : '',
     feeRate: preset.feeRate != null ? preset.feeRate : PRODUCT_FEE_DEFAULT,
     soldQty: preset.soldQty != null ? preset.soldQty : 0,
+    packQty: preset.packQty != null ? preset.packQty : 1,
     memo: preset.memo || ''
   };
   var packVal = (d.packCost == null || d.packCost === '') ? '' : d.packCost;
@@ -3763,6 +3778,7 @@ function openProductModal(id, preset) {
     '<label><input type="radio" name="pd-currency" value="JPY"' + (d.currency === 'JPY' ? ' checked' : '') + '><span>엔화</span></label>' +
     '</div></div>' +
     '<div class="field"><label for="pd-buy">매입가 (개당)</label><div class="amount-wrap"><input id="pd-buy" type="number" min="0" step="1" inputmode="numeric" placeholder="0" value="' + (d.buyPrice === 0 || d.buyPrice === '' ? '' : d.buyPrice) + '"><span class="unit" id="pd-buy-unit">' + (d.currency === 'JPY' ? '엔' : '원') + '</span></div></div>' +
+    '<div class="field"><label for="pd-packqty">박스·묶음 총 개수</label><div class="amount-wrap"><input id="pd-packqty" type="number" min="1" step="1" inputmode="numeric" placeholder="1" value="' + (productPackQty(d) > 1 ? productPackQty(d) : '') + '"><span class="unit">개</span></div><div class="tiny muted" style="margin-top:4px">1봉 24개입이면 24 · 매입가(개당) × 총 개수 = 총 사입원가</div></div>' +
     '<div class="field" id="pd-fx-field"' + (d.currency === 'JPY' ? '' : ' hidden') + '><label for="pd-fx">엔 환율 (원/100엔)</label><div class="amount-wrap"><input id="pd-fx" type="number" min="0" step="1" value="' + esc(d.fxRate) + '"><span class="unit">원</span></div></div>' +
     '<div class="field"><label for="pd-extra">해외배송·관세사비 (개당, 원)</label><div class="amount-wrap"><input id="pd-extra" type="number" min="0" step="100" inputmode="numeric" placeholder="배송비·관세사 수수료" value="' + (num(d.extra) ? d.extra : '') + '"><span class="unit">원</span></div></div>' +
     '<div class="field"><label for="pd-pack">포장·덤비 (개당, 원)</label><div class="amount-wrap"><input id="pd-pack" type="number" min="0" step="100" inputmode="numeric" placeholder="비우면 기본 ' + nf(uiPackDefault()) + '원" value="' + esc(packVal) + '"><span class="unit">원</span></div></div>' +
@@ -3823,6 +3839,7 @@ function saveProductForm() {
     dutyRate: v.dutyRate == null ? null : Math.round(v.dutyRate * 100) / 100,
     vatIn: v.vatIn !== false,
     sell: Math.round(v.sell), feeRate: v.feeRate, soldQty: Math.round(v.soldQty), memo: v.memo,
+    packQty: Math.max(1, Math.round(v.packQty) || 1),
     sample: existing ? existing.sample === true : false,
     createdAt: existing ? existing.createdAt : nowISO(),
     updatedAt: nowISO()
