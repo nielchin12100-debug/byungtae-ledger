@@ -624,6 +624,14 @@ button.sync-badge:hover{background:var(--panel-2)}
 [data-theme="dark"] .pcat[data-cat="dog"]{--pc:#B58356;--pc-bg:#312619;--pc-line:#4A3728;--pc-ink:#E4C6A4}
 [data-theme="dark"] .pcat[data-cat="hospital"]{--pc:#2F8F83;--pc-bg:#17302C;--pc-line:#28504A;--pc-ink:#A8DED6}
 [data-theme="dark"] .pcat[data-cat="transport"]{--pc:#4A79BF;--pc-bg:#1B2740;--pc-line:#2C4060;--pc-ink:#B7CCEC}
+.pcat[data-cat="in_salary"]{--pc:#2E7D68;--pc-bg:#E4F4EE;--pc-line:#B7E2D4;--pc-ink:#1B5C4C}
+.pcat[data-cat="in_allowance"]{--pc:#3F8A5E;--pc-bg:#E8F4E8;--pc-line:#BFE0C2;--pc-ink:#2A6540}
+.pcat[data-cat="in_side"]{--pc:#2F8F83;--pc-bg:#E5F5F1;--pc-line:#BCE1DA;--pc-ink:#1E635A}
+.pcat[data-cat="in_etc"]{--pc:#4A79BF;--pc-bg:#E9F0FB;--pc-line:#C2D4EF;--pc-ink:#2E528E}
+[data-theme="dark"] .pcat[data-cat="in_salary"]{--pc:#5FC3A4;--pc-bg:#153029;--pc-line:#265045;--pc-ink:#A7E2D2}
+[data-theme="dark"] .pcat[data-cat="in_allowance"]{--pc:#77C28A;--pc-bg:#172E1D;--pc-line:#28502F;--pc-ink:#B6E1BE}
+[data-theme="dark"] .pcat[data-cat="in_side"]{--pc:#2F8F83;--pc-bg:#17302C;--pc-line:#28504A;--pc-ink:#A8DED6}
+[data-theme="dark"] .pcat[data-cat="in_etc"]{--pc:#4A79BF;--pc-bg:#1B2740;--pc-line:#2C4060;--pc-ink:#B7CCEC}
 .pcat{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;border:1.5px solid var(--pc-line);background:var(--pc-bg);color:var(--pc-ink);font-size:11.5px;font-weight:750;white-space:nowrap;line-height:1.45}
 .pe-chips{display:flex;flex-wrap:wrap;gap:8px}
 .pe-chip{font-size:12.5px;padding:7px 12px;gap:6px;cursor:pointer;transition:box-shadow .12s,filter .12s}
@@ -641,6 +649,65 @@ button.sync-badge:hover{background:var(--panel-2)}
 .pe-form .pe-pickrow .lab{margin:0}
 .pe-form .pe-submit{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
 .pe-sum-note{display:flex;justify-content:flex-end;margin-top:-6px}
+/* 수입·지출 색 */
+.pe-in{color:#1F7A66}
+.pe-out{color:#C2410C}
+[data-theme="dark"] .pe-in{color:#7FD3BF}
+[data-theme="dark"] .pe-out{color:#F0956B}
+/* 구분 선택 */
+.pe-form .pe-typerow{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pe-form .pe-typerow .hint{font-size:12px}
+.pe-chipgroup{display:flex;align-items:flex-start;gap:9px;margin-top:9px}
+.pe-chipgroup:first-child{margin-top:0}
+.pe-glabel{flex:0 0 auto;font-size:11.5px;font-weight:800;padding-top:8px;color:var(--muted);letter-spacing:-.01em}
+.pe-glabel.in{color:#1F7A66}
+.pe-glabel.out{color:#C2410C}
+[data-theme="dark"] .pe-glabel.in{color:#7FD3BF}
+[data-theme="dark"] .pe-glabel.out{color:#F0956B}
+/* 월간 달력 */
+.pcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pcal-dow{font-size:11px;font-weight:800;text-align:center;padding-bottom:2px;color:var(--muted);letter-spacing:-.01em}
+.pcal-dow.sun{color:#C0392B}
+.pcal-dow.sat{color:#2E528E}
+[data-theme="dark"] .pcal-dow.sun{color:#F0917F}
+[data-theme="dark"] .pcal-dow.sat{color:#B7CCEC}
+.pcal-cell{min-height:74px;display:flex;flex-direction:column;gap:2px;align-items:stretch;text-align:left;padding:6px 7px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);transition:border-color .12s,background .12s,box-shadow .12s}
+.pcal-cell.blank{border:0;background:transparent;pointer-events:none;min-height:0}
+.pcal-cell.can:hover{border-color:var(--accent-2);background:var(--panel-2)}
+.pcal-cell.today{border-color:var(--accent-2);background:var(--accent-weak)}
+.pcal-cell.sel{box-shadow:inset 0 0 0 2px var(--accent);border-color:var(--accent)}
+.pcal-d{font-size:11.5px;font-weight:800;color:var(--ink-2);line-height:1.3}
+.pcal-cell.sun .pcal-d{color:#C0392B}
+.pcal-cell.sat .pcal-d{color:#2E528E}
+[data-theme="dark"] .pcal-cell.sun .pcal-d{color:#F0917F}
+[data-theme="dark"] .pcal-cell.sat .pcal-d{color:#B7CCEC}
+.pcal-cell.today .pcal-d{color:var(--accent-ink)}
+.pcal-cell.today{position:relative}
+.pcal-cell.today .pcal-d::after{content:"오늘";margin-left:4px;font-size:9px;font-weight:800;letter-spacing:-.02em;opacity:.75}
+.pcal-amt{font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em;line-height:1.35}
+.pcal-cell .pcal-amt.in{color:#1F7A66}
+.pcal-cell .pcal-amt.out{color:#C2410C}
+[data-theme="dark"] .pcal-cell .pcal-amt.in{color:#7FD3BF}
+[data-theme="dark"] .pcal-cell .pcal-amt.out{color:#F0956B}
+.pcal-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.pcal-legend b{font-variant-numeric:tabular-nums}
+.pcal-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pcal-m{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:9px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel)}
+.pcal-m:hover{border-color:var(--accent-2);background:var(--panel-2)}
+.pcal-m.cur{box-shadow:inset 0 0 0 2px var(--accent);border-color:var(--accent)}
+.pcal-m .m-name{font-size:12px;font-weight:800;color:var(--ink-2)}
+.pcal-m .pcal-amt{font-size:11.5px}
+@media (max-width:820px){
+  .pcal-months{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pcal-cell{min-height:62px;padding:4px 5px;border-radius:10px}
+  .pcal-amt{font-size:9.5px}
+  .pcal{gap:4px}
+}
+@media (max-width:560px){
+  .pcal-months{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pcal-cell{min-height:54px}
+  .pcal-cell.today .pcal-d::after{display:none}
+}
 @media (max-width:820px){
   .pe-form{grid-template-columns:1fr 1fr}
   .pe-form .pe-memo{grid-column:1/-1}
@@ -4578,15 +4645,28 @@ var PERSONAL_CATS = [
   { id: 'hospital', name: '병원비', emoji: '🏥' },
   { id: 'transport', name: '교통비', emoji: '🚌' }
 ];
+var PERSONAL_INCOME_CATS = [
+  { id: 'in_salary', name: '월급', emoji: '💰' },
+  { id: 'in_allowance', name: '용돈', emoji: '🎁' },
+  { id: 'in_side', name: '부수입', emoji: '✨' },
+  { id: 'in_etc', name: '기타 수입', emoji: '🪙' }
+];
+var PERSONAL_ALL_CATS = PERSONAL_CATS.concat(PERSONAL_INCOME_CATS);
+var PERSONAL_TYPE_LABEL = { expense: '지출', income: '수입' };
 var PE_ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 var PE_ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>';
 /* 바로 적기 입력값은 화면을 다시 그려도 날아가지 않게 따로 들고 있습니다. */
-var peDraft = { date: '', cat: '', amount: '', memo: '' };
+var peDraft = { type: 'expense', date: '', cat: '', amount: '', memo: '' };
 
+function personalCatsOf(type) {
+  return type === 'income' ? PERSONAL_INCOME_CATS : PERSONAL_CATS;
+}
 function personalCatOf(id) {
-  for (var i = 0; i < PERSONAL_CATS.length; i++) if (PERSONAL_CATS[i].id === id) return PERSONAL_CATS[i];
+  for (var i = 0; i < PERSONAL_ALL_CATS.length; i++) if (PERSONAL_ALL_CATS[i].id === id) return PERSONAL_ALL_CATS[i];
   return null;
 }
+function personalTypeOf(p) { return (p && p.type === 'income') ? 'income' : 'expense'; }
+function personalTypeLabel(p) { return PERSONAL_TYPE_LABEL[personalTypeOf(p)]; }
 function personalCatName(id) { var c = personalCatOf(id); return c ? c.name : '기타'; }
 function personalCatEmoji(id) { var c = personalCatOf(id); return c ? c.emoji : '💸'; }
 function personalCatBadge(id) {
@@ -4596,10 +4676,17 @@ function normalizePersonalExpenses(list) {
   return (Array.isArray(list) ? list : []).filter(function (p) {
     return p && p.date;
   }).map(function (p) {
+    // type 이 없던 예전 기록은 모두 지출로 봅니다.
+    var type = p.type === 'income' ? 'income' : 'expense';
+    var pool = personalCatsOf(type);
+    var cat = p.cat, ok = false;
+    for (var i = 0; i < pool.length; i++) if (pool[i].id === cat) ok = true;
+    if (!ok) cat = type === 'income' ? 'in_etc' : 'meal';
     return {
       id: p.id || uid('pe'),
       date: String(p.date).slice(0, 10),
-      cat: personalCatOf(p.cat) ? p.cat : 'meal',
+      type: type,
+      cat: cat,
       amount: Math.max(0, Math.round(num(p.amount))),
       memo: String(p.memo == null ? '' : p.memo).trim(),
       createdAt: p.createdAt || nowISO(),
@@ -4631,12 +4718,20 @@ function personalFiltered() {
     return x < y ? 1 : (x > y ? -1 : 0);
   });
 }
+function personalTotals(list) {
+  var inc = 0, out = 0, incN = 0, outN = 0;
+  (list || []).forEach(function (p) {
+    var a = Math.round(num(p.amount));
+    if (personalTypeOf(p) === 'income') { inc += a; incN++; } else { out += a; outN++; }
+  });
+  return { income: inc, expense: out, net: inc - out, incomeCount: incN, expenseCount: outN, n: incN + outN };
+}
 function personalSum(list) {
   return (list || []).reduce(function (s, p) { return s + Math.round(num(p.amount)); }, 0);
 }
 function personalCatSums(list) {
   var out = {};
-  PERSONAL_CATS.forEach(function (c) { out[c.id] = { sum: 0, n: 0 }; });
+  PERSONAL_ALL_CATS.forEach(function (c) { out[c.id] = { sum: 0, n: 0 }; });
   (list || []).forEach(function (p) {
     var row = out[p.cat] || (out[p.cat] = { sum: 0, n: 0 });
     row.sum += Math.round(num(p.amount));
@@ -4650,16 +4745,127 @@ function personalPeriodWord() {
   if (ym === todayISO().slice(0, 7)) return '이번 달';
   return Number(ym.slice(5, 7)) + '월';
 }
+function signedWon(n) {
+  n = Math.round(Number(n) || 0);
+  return (n < 0 ? '-' : '') + nf(Math.abs(n)) + '원';
+}
+
+/* --- 날짜별 수입·지출 합계 (달력용) --- */
+function personalMonthTotalsMap(ym) {
+  var map = {};
+  (state.personalExpenses || []).forEach(function (p) {
+    if (ymOf(p.date) !== ym) return;
+    var key = String(p.date).slice(8, 10);
+    var row = map[key] || (map[key] = { income: 0, expense: 0, incomeN: 0, expenseN: 0 });
+    var a = Math.round(num(p.amount));
+    if (personalTypeOf(p) === 'income') { row.income += a; row.incomeN++; }
+    else { row.expense += a; row.expenseN++; }
+  });
+  return map;
+}
+
+function personalCalendarHtml() {
+  if (state.ui.period === 'year') return personalYearMonthsHtml();
+  var ym = anchorYM();
+  var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+  var map = personalMonthTotalsMap(ym);
+  var dim = daysInMonth(ym);
+  var startDow = new Date(y, m - 1, 1).getDay();
+  var today = todayISO();
+  var sel = String(peDraft.date || '').slice(0, 10);
+  var dows = ['일', '월', '화', '수', '목', '금', '토'];
+  var html = ['<div class="pcal">'];
+  dows.forEach(function (w, i) {
+    html.push('<div class="pcal-dow' + (i === 0 ? ' sun' : (i === 6 ? ' sat' : '')) + '">' + w + '</div>');
+  });
+  for (var b = 0; b < startDow; b++) html.push('<div class="pcal-cell blank"></div>');
+  for (var d = 1; d <= dim; d++) {
+    var iso = ym + '-' + pad2(d);
+    var row = map[pad2(d)] || null;
+    var dow = (startDow + d - 1) % 7;
+    var cls = 'pcal-cell can' + (dow === 0 ? ' sun' : (dow === 6 ? ' sat' : '')) +
+      (iso === today ? ' today' : '') + (iso === sel ? ' sel' : '');
+    var label = m + '월 ' + d + '일';
+    if (row) label += (row.income ? ' 수입 ' + nf(row.income) + '원' : '') + (row.expense ? ' 지출 ' + nf(row.expense) + '원' : '');
+    html.push('<button type="button" class="' + cls + '" data-act="pe-day" data-date="' + iso + '" aria-label="' + esc(label) + '" title="' + esc(label) + ' — 누르면 이 날짜로 바로 적어요">');
+    html.push('<span class="pcal-d">' + d + '</span>');
+    if (row && row.income) html.push('<span class="pcal-amt in">+' + nf(row.income) + '</span>');
+    if (row && row.expense) html.push('<span class="pcal-amt out">-' + nf(row.expense) + '</span>');
+    html.push('</button>');
+  }
+  var tail = (7 - ((startDow + dim) % 7)) % 7;
+  for (var t = 0; t < tail; t++) html.push('<div class="pcal-cell blank"></div>');
+  html.push('</div>');
+  return html.join('');
+}
+
+function personalYearMonthsHtml() {
+  var y = anchorYear();
+  var byMonth = {};
+  (state.personalExpenses || []).forEach(function (p) {
+    if (yearOf(p.date) !== y) return;
+    var key = String(p.date).slice(5, 7);
+    var row = byMonth[key] || (byMonth[key] = { income: 0, expense: 0 });
+    var a = Math.round(num(p.amount));
+    if (personalTypeOf(p) === 'income') row.income += a; else row.expense += a;
+  });
+  var today = todayISO();
+  var html = ['<div class="pcal-months">'];
+  for (var m = 1; m <= 12; m++) {
+    var mm = pad2(m);
+    var row = byMonth[mm] || null;
+    var cur = (y === today.slice(0, 4) && mm === today.slice(5, 7));
+    html.push('<button type="button" class="pcal-m' + (cur ? ' cur' : '') + '" data-act="pe-month" data-ym="' + y + '-' + mm + '" title="' + m + '월 달력 열기">' +
+      '<span class="m-name">' + m + '월</span>');
+    if (!row) html.push('<span class="pcal-amt" style="color:var(--muted)">기록 없음</span>');
+    else {
+      if (row.income) html.push('<span class="pcal-amt in">+' + nf(row.income) + '</span>');
+      if (row.expense) html.push('<span class="pcal-amt out">-' + nf(row.expense) + '</span>');
+      if (!row.income && !row.expense) html.push('<span class="pcal-amt" style="color:var(--muted)">기록 없음</span>');
+    }
+    html.push('</button>');
+  }
+  html.push('</div>');
+  return html.join('');
+}
+
+function personalCalendarBlockHtml() {
+  var isYear = state.ui.period === 'year';
+  var ym = anchorYM();
+  var mt = personalTotals((state.personalExpenses || []).filter(function (p) { return ymOf(p.date) === ym; }));
+  var sel = String(peDraft.date || '').slice(0, 10);
+  var selKo = sel ? (dateKo(sel) + ' (' + weekdayKo(sel) + ')') : '';
+  var head = isYear ? (anchorYear() + '년 월별 수입·지출') : (Number(ym.slice(5, 7)) + '월 달력');
+  var hint;
+  if (isYear) {
+    hint = '한 달을 누르면 그 달 달력으로 열려요';
+  } else if (mt.n) {
+    hint = '수입 <b class="pe-in">+' + nf(mt.income) + '</b> · 지출 <b class="pe-out">-' + nf(mt.expense) + '</b> · 순수익 <b>' + signedWon(mt.net) + '</b>';
+  } else {
+    hint = '기록이 없어요 — 날짜 칸을 누르면 그 날짜로 바로 적을 수 있어요';
+  }
+  var legend = isYear
+    ? (selKo ? '고른 날짜 <b>' + esc(selKo) + '</b>' : '')
+    : (selKo ? '고른 날짜 <b>' + esc(selKo) + '</b> — 아래 <b>바로 적기</b>에 채워 뒀어요' : '날짜 칸을 누르면 그 날짜로 바로 적을 수 있어요');
+  var html = [];
+  html.push('<div class="card"><div class="card-head"><h2>' + head + '</h2><div class="hint">' + hint + '</div></div>');
+  html.push('<div class="card-body" style="padding-top:10px">');
+  html.push('<div id="pe-cal">' + personalCalendarHtml() + '</div>');
+  if (legend) html.push('<div class="pcal-legend" id="pe-cal-legend" style="margin-top:10px">' + legend + '</div>');
+  html.push('</div></div>');
+  return html.join('');
+}
 
 function renderPersonal() {
   var el = $('#page-personal_ledger');
   if (!el) return;
   var html = [];
   html.push('<div class="stack">');
-  html.push('<div class="note"><span class="ni">👛</span><div><b>내가 쓰는 돈만 따로 적는 개인용 가계부</b>예요. 여기 기록은 사업 장부와 완전히 떨어져 있어서 <b>대시보드 매출·사입·현금 흐름과 간이과세 세금 계산에 전혀 들어가지 않아요.</b> JSON 백업·구글 시트 연동에는 사업 장부와 함께 저장됩니다.</div></div>');
+  html.push('<div class="note"><span class="ni">👛</span><div><b>내가 쓰고 버는 돈만 따로 적는 개인용 가계부</b>예요. 여기 기록은 사업 장부와 완전히 떨어져 있어서 <b>대시보드 매출·사입·현금 흐름과 간이과세 세금 계산에 전혀 들어가지 않아요.</b> JSON 백업·구글 시트 연동에는 사업 장부와 함께 저장됩니다.</div></div>');
   html.push('<div id="pe-sum"></div>');
+  html.push('<div id="pe-cal-card"></div>');
   html.push(personalFormHtml());
-  html.push('<div class="card"><div class="card-head"><h2>내 지출 내역</h2>' +
+  html.push('<div class="card"><div class="card-head"><h2>내 수입·지출 내역</h2>' +
     '<div class="hint" id="pe-table-hint"></div>' +
     '<button type="button" class="btn btn-sm" data-act="pe-csv" style="margin-left:10px" title="지금 보고 있는 조건 그대로 CSV">CSV 내보내기</button></div>' +
     '<div class="card-body" style="padding-top:10px" id="pe-table-wrap"></div></div>');
@@ -4668,57 +4874,73 @@ function renderPersonal() {
   renderPersonalDynamic();
 }
 
+function personalPicksHtml(type, act, selected) {
+  return personalCatsOf(type).map(function (c) {
+    return '<button type="button" class="pe-pick pcat" data-cat="' + c.id + '" data-act="' + act + '" data-catid="' + c.id + '" aria-pressed="' + (selected === c.id ? 'true' : 'false') + '">' + c.emoji + ' ' + esc(c.name) + '</button>';
+  }).join('');
+}
+
 function personalFormHtml() {
+  var type = peDraft.type === 'income' ? 'income' : 'expense';
   var d = peDraft.date || (state.ui.period === 'month' && anchorYM() !== todayISO().slice(0, 7) ? anchorYM() + '-01' : todayISO());
   var cat = peDraft.cat || '';
+  var catOk = false;
+  personalCatsOf(type).forEach(function (c) { if (c.id === cat) catOk = true; });
+  if (!catOk) cat = '';
+  var typeHint = type === 'income' ? '월급·용돈·부수입처럼 들어온 돈을 적어요' : '데이트·밥·강아지처럼 나간 돈을 적어요';
   var html = [];
-  html.push('<div class="card"><div class="card-head"><h2>바로 적기</h2><div class="hint">카테고리를 고르고 금액만 넣으면 끝</div></div><div class="card-body">');
+  html.push('<div class="card"><div class="card-head"><h2>바로 적기</h2><div class="hint">지출인지 수입인지 고르고, 카테고리와 금액만 넣으면 끝</div></div><div class="card-body">');
   html.push('<form id="pe-form" class="pe-form" novalidate autocomplete="off">');
+  html.push('<div class="pe-typerow"><div class="seg" role="group" aria-label="지출·수입">' +
+    '<button type="button" data-act="pe-type" data-type="expense" aria-pressed="' + (type === 'expense' ? 'true' : 'false') + '">지출</button>' +
+    '<button type="button" data-act="pe-type" data-type="income" aria-pressed="' + (type === 'income' ? 'true' : 'false') + '">수입</button>' +
+    '</div><input type="hidden" id="pe-type" value="' + type + '"><span class="hint" id="pe-type-hint">' + typeHint + '</span></div>');
   html.push('<div class="field"><label for="pe-date">날짜</label><input id="pe-date" type="date" value="' + esc(d) + '"></div>');
   html.push('<div class="field"><label for="pe-amount">금액</label><div class="amount-wrap"><input id="pe-amount" type="number" min="0" step="10" inputmode="numeric" placeholder="0" value="' + esc(peDraft.amount || '') + '"><span class="unit">원</span></div></div>');
   html.push('<div class="field pe-memo"><label for="pe-memo">메모</label><input id="pe-memo" type="text" maxlength="60" placeholder="예: 저녁 파스타, 강아지 간식" value="' + esc(peDraft.memo || '') + '"></div>');
-  html.push('<div class="pe-pickrow"><div class="lab">카테고리</div><div class="pe-picks" id="pe-picks">');
-  PERSONAL_CATS.forEach(function (c) {
-    html.push('<button type="button" class="pe-pick pcat" data-cat="' + c.id + '" data-act="pe-pick" data-catid="' + c.id + '" aria-pressed="' + (cat === c.id ? 'true' : 'false') + '">' + c.emoji + ' ' + esc(c.name) + '</button>');
-  });
-  html.push('</div><input type="hidden" id="pe-cat" value="' + esc(cat) + '"></div>');
-  html.push('<div class="pe-submit"><button type="submit" class="btn btn-primary">+ 기록 추가</button></div>');
+  html.push('<div class="pe-pickrow"><div class="lab">카테고리</div><div class="pe-picks" id="pe-picks">' + personalPicksHtml(type, 'pe-pick', cat) + '</div><input type="hidden" id="pe-cat" value="' + esc(cat) + '"></div>');
+  html.push('<div class="pe-submit"><button type="submit" class="btn btn-primary" id="pe-submit">+ ' + PERSONAL_TYPE_LABEL[type] + ' 기록 추가</button></div>');
   html.push('</form></div></div>');
   return html.join('');
 }
 
+function personalChipsHtml(type, sums, activeCat) {
+  var pool = personalCatsOf(type);
+  var h = ['<div class="pe-chipgroup"><span class="pe-glabel ' + (type === 'income' ? 'in' : 'out') + '">' + PERSONAL_TYPE_LABEL[type] + '</span><div class="pe-chips">'];
+  pool.forEach(function (c) {
+    var s = sums[c.id] || { sum: 0, n: 0 };
+    h.push('<button type="button" class="pe-chip pcat" data-cat="' + c.id + '" data-act="pe-cat" data-catid="' + c.id + '" aria-pressed="' + (activeCat === c.id ? 'true' : 'false') + '" title="' + esc(c.name) + '만 보기">' +
+      '<span aria-hidden="true">' + c.emoji + '</span><span>' + esc(c.name) + '</span><b>' + nf(s.sum) + '원</b>' +
+      (s.n ? '<span class="pe-n">' + nf(s.n) + '건</span>' : '') + '</button>');
+  });
+  h.push('</div></div>');
+  return h.join('');
+}
+
 function personalSummaryHtml() {
   var list = personalPeriodList();
-  var total = personalSum(list);
-  var n = list.length;
+  var tt = personalTotals(list);
   var word = personalPeriodWord();
   var dayCount = state.ui.period === 'year' ? (new Date(Number(anchorYear()), 1, 29).getMonth() === 1 ? 366 : 365) : daysInMonth(anchorYM());
-  var avg = n ? total / dayCount : 0;
+  var avg = dayCount ? tt.expense / dayCount : 0;
   var sums = personalCatSums(list);
-  var top = null;
-  PERSONAL_CATS.forEach(function (c) {
-    if (!top || (sums[c.id] ? sums[c.id].sum : 0) > (sums[top.id] ? sums[top.id].sum : 0)) top = c;
-  });
-  var topSum = top ? (sums[top.id] ? sums[top.id].sum : 0) : 0;
   var f = personalFilters();
   var activeCat = (!f.cat || f.cat === 'all') ? 'all' : f.cat;
   var html = [];
   html.push('<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">');
-  html.push(kpiCard({ label: word + ' 총 지출', dot: 'var(--accent)', value: won(total), sub: n ? '기록 ' + nf(n) + '건' : '아직 기록이 없어요' }));
-  html.push(kpiCard({ label: '기록 건수', value: nf(n) + '건', sub: n ? word + '에 ' + nf(n) + '번 썼어요' : '한 줄이면 충분해요' }));
-  html.push(kpiCard({ label: '하루 평균', value: won(avg), sub: word + ' ' + nf(dayCount) + '일 기준' }));
-  html.push(kpiCard({ label: '가장 많이 쓴 곳', value: topSum ? personalCatEmoji(top.id) + ' ' + esc(top.name) : '—', sub: topSum ? won(topSum) : '기록 없음' }));
+  html.push(kpiCard({ label: word + ' 수입', dot: '#2E7D68', value: '<span class="pe-in">+' + nf(tt.income) + '</span>', sub: tt.incomeCount ? '기록 ' + nf(tt.incomeCount) + '건' : '수입 기록 없음' }));
+  html.push(kpiCard({ label: word + ' 지출', dot: 'var(--accent)', value: '<span class="pe-out">-' + nf(tt.expense) + '</span>', sub: tt.expenseCount ? '기록 ' + nf(tt.expenseCount) + '건' : '지출 기록 없음' }));
+  html.push(kpiCard({ accent: true, label: '순수익 (수입 − 지출)', value: signedWon(tt.net), sub: tt.n ? (tt.net >= 0 ? '이만큼 남았어요 🌿' : '쓴 돈이 더 많아요') : '아직 기록이 없어요' }));
+  html.push(kpiCard({ label: '하루 평균 지출', value: won(avg), sub: word + ' ' + nf(dayCount) + '일 기준' }));
   html.push('</div>');
   html.push('<div class="card" style="margin-top:12px"><div class="card-head"><h2>카테고리별 ' + esc(word) + ' 합계</h2><div class="hint">칩을 누르면 그 카테고리만 보여요</div></div>');
-  html.push('<div class="card-body" style="padding-top:10px"><div class="pe-chips">');
-  PERSONAL_CATS.forEach(function (c) {
-    var s = sums[c.id] || { sum: 0, n: 0 };
-    html.push('<button type="button" class="pe-chip pcat" data-cat="' + c.id + '" data-act="pe-cat" data-catid="' + c.id + '" aria-pressed="' + (activeCat === c.id ? 'true' : 'false') + '" title="' + esc(c.name) + '만 보기">' +
-      '<span aria-hidden="true">' + c.emoji + '</span><span>' + esc(c.name) + '</span><b>' + nf(s.sum) + '원</b>' +
-      (s.n ? '<span class="pe-n">' + nf(s.n) + '건</span>' : '') + '</button>');
-  });
-  html.push('<button type="button" class="pe-chip reset" data-act="pe-cat" data-catid="all" aria-pressed="' + (activeCat === 'all' ? 'true' : 'false') + '">전체 보기</button>');
-  html.push('</div></div></div>');
+  html.push('<div class="card-body" style="padding-top:10px">');
+  html.push(personalChipsHtml('expense', sums, activeCat));
+  html.push(personalChipsHtml('income', sums, activeCat));
+  html.push('<div class="pe-chipgroup"><span class="pe-glabel">보기</span><div class="pe-chips">' +
+    '<button type="button" class="pe-chip reset" data-act="pe-cat" data-catid="all" aria-pressed="' + (activeCat === 'all' ? 'true' : 'false') + '">전체 보기</button>' +
+    '</div></div>');
+  html.push('</div></div>');
   return html.join('');
 }
 
@@ -4729,34 +4951,39 @@ function personalTableHtml(list) {
     return '<div class="empty" style="border:0;background:transparent">' +
       '<div class="em-mascot sm" style="margin-bottom:6px">' + MASCOT_SVG + '</div>' +
       '<div class="em-title">' + (onlyCat ? esc(personalCatName(f.cat)) + ' 기록이 없어요' : '아직 기록이 없어요') + '</div>' +
-      '<p>' + (onlyCat ? '다른 카테고리를 눌러 보거나 <b>전체 보기</b>로 돌아가 보세요.' : '위 <b>바로 적기</b>에서 오늘 쓴 돈을 한 줄로 남겨 보세요. 사업 장부와는 따로 쌓입니다.') + '</p>' +
+      '<p>' + (onlyCat ? '다른 카테고리를 눌러 보거나 <b>전체 보기</b>로 돌아가 보세요.' : '위 <b>바로 적기</b>나 달력에서 쓴 돈·들어온 돈을 한 줄로 남겨 보세요. 사업 장부와는 따로 쌓입니다.') + '</p>' +
       '<div class="em-actions">' + (onlyCat ? '<button type="button" class="btn" data-act="pe-cat" data-catid="all">전체 보기</button>' : '') + '</div></div>';
   }
+  var tt = personalTotals(list);
   var html = [];
   html.push('<div class="table-scroll"><table class="tbl"><thead><tr>' +
-    '<th>날짜</th><th>카테고리</th><th>메모</th><th class="r">금액</th><th></th>' +
+    '<th>날짜</th><th>구분</th><th>카테고리</th><th>메모</th><th class="r">금액</th><th></th>' +
     '</tr></thead><tbody>');
   list.forEach(function (p) {
+    var isIn = personalTypeOf(p) === 'income';
     html.push('<tr>' +
       '<td class="nowrap"><span class="num">' + dateKo(p.date) + '</span> <span class="muted tiny">' + weekdayKo(p.date) + '</span></td>' +
+      '<td class="nowrap"><span class="tiny ' + (isIn ? 'pe-in' : 'pe-out') + '" style="font-weight:800">' + (isIn ? '수입' : '지출') + '</span></td>' +
       '<td class="nowrap">' + personalCatBadge(p.cat) + '</td>' +
       '<td>' + (p.memo ? esc(p.memo) : '<span class="muted">메모 없음</span>') + '</td>' +
-      '<td class="r num" style="font-weight:650">' + nf(p.amount) + '원</td>' +
+      '<td class="r num ' + (isIn ? 'pe-in' : 'pe-out') + '" style="font-weight:700">' + (isIn ? '+' : '-') + nf(p.amount) + '원</td>' +
       '<td><div class="row-actions">' +
       '<button type="button" data-act="pe-edit" data-id="' + esc(p.id) + '" title="수정" aria-label="수정">' + PE_ICON_EDIT + '</button>' +
       '<button type="button" class="danger" data-act="pe-del" data-id="' + esc(p.id) + '" title="삭제" aria-label="삭제">' + PE_ICON_TRASH + '</button>' +
       '</div></td></tr>');
   });
-  html.push('</tbody><tfoot><tr><td colspan="3">합계 (표시된 ' + nf(list.length) + '건)</td>' +
-    '<td class="r num">' + nf(personalSum(list)) + '원</td><td></td></tr></tfoot></table></div>');
+  html.push('</tbody><tfoot><tr><td colspan="4">합계 (표시된 ' + nf(list.length) + '건) · 지출 <b class="pe-out">-' + nf(tt.expense) + '</b> · 수입 <b class="pe-in">+' + nf(tt.income) + '</b></td>' +
+    '<td class="r num" style="font-weight:800">' + signedWon(tt.net) + '</td><td></td></tr></tfoot></table></div>');
   return html.join('');
 }
 
 function renderPersonalDynamic() {
-  var sumEl = $('#pe-sum'), wrap = $('#pe-table-wrap'), hint = $('#pe-table-hint');
+  var sumEl = $('#pe-sum'), wrap = $('#pe-table-wrap'), hint = $('#pe-table-hint'), calCard = $('#pe-cal-card');
   var list = personalFiltered();
+  var tt = personalTotals(list);
   if (sumEl) sumEl.innerHTML = personalSummaryHtml();
-  if (hint) hint.innerHTML = '<b>' + nf(list.length) + '건</b> · ' + nf(personalSum(list)) + '원';
+  if (hint) hint.innerHTML = '<b>' + nf(list.length) + '건</b> · 지출 <b class="pe-out">-' + nf(tt.expense) + '</b> · 수입 <b class="pe-in">+' + nf(tt.income) + '</b>';
+  if (calCard) calCard.innerHTML = personalCalendarBlockHtml();
   if (wrap) wrap.innerHTML = personalTableHtml(list);
   renderNav();
 }
@@ -4770,16 +4997,64 @@ function setPePick(cat) {
   });
 }
 
+function setPeType(type) {
+  type = type === 'income' ? 'income' : 'expense';
+  peDraft.type = type;
+  peDraft.cat = '';
+  var typeBox = $('#pe-type');
+  if (typeBox) typeBox.value = type;
+  var catBox = $('#pe-cat');
+  if (catBox) catBox.value = '';
+  var picks = $('#pe-picks');
+  if (picks) picks.innerHTML = personalPicksHtml(type, 'pe-pick', '');
+  $$('#pe-form [data-act="pe-type"]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.type === type ? 'true' : 'false');
+  });
+  var submit = $('#pe-submit');
+  if (submit) submit.textContent = '+ ' + PERSONAL_TYPE_LABEL[type] + ' 기록 추가';
+  var hint = $('#pe-type-hint');
+  if (hint) hint.textContent = type === 'income' ? '월급·용돈·부수입처럼 들어온 돈을 적어요' : '데이트·밥·강아지처럼 나간 돈을 적어요';
+}
+
+function personalSyncSel() {
+  var sel = String(peDraft.date || '').slice(0, 10);
+  $$('#pe-cal .pcal-cell').forEach(function (b) {
+    if (b.dataset && b.dataset.date) b.classList.toggle('sel', b.dataset.date === sel);
+  });
+}
+
+/* 달력에서 날짜를 누르면 바로 적기 날짜에 채우고 금액 칸으로 넘어갑니다. */
+function pickPersonalDay(date) {
+  if (!date) return;
+  peDraft.date = String(date).slice(0, 10);
+  var dEl = $('#pe-date');
+  if (dEl) dEl.value = peDraft.date;
+  personalSyncSel();
+  var legend = $('#pe-cal-legend');
+  if (legend) legend.innerHTML = '고른 날짜 <b>' + esc(dateKo(peDraft.date)) + ' (' + esc(weekdayKo(peDraft.date)) + ')</b> — 아래 <b>바로 적기</b>에 채워 뒀어요';
+  var amt = $('#pe-amount');
+  if (amt) {
+    try { amt.focus(); } catch (e) {}
+    if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) {
+      var form = $('#pe-form');
+      if (form && form.scrollIntoView) { try { form.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e2) {} }
+    }
+  }
+}
+
 function addPersonalQuick() {
-  var dateEl = $('#pe-date'), amtEl = $('#pe-amount'), memoEl = $('#pe-memo'), catEl = $('#pe-cat');
+  var dateEl = $('#pe-date'), amtEl = $('#pe-amount'), memoEl = $('#pe-memo'), catEl = $('#pe-cat'), typeEl = $('#pe-type');
   var date = String((dateEl && dateEl.value) || todayISO()).slice(0, 10);
+  var type = (typeEl && typeEl.value) === 'income' ? 'income' : 'expense';
   var cat = (catEl && catEl.value) || '';
   var amount = Math.round(num(amtEl && amtEl.value));
   var memo = String((memoEl && memoEl.value) || '').trim();
-  if (!personalCatOf(cat)) { toast('카테고리를 먼저 골라 주세요 👆', 3000); return; }
+  var catOk = false;
+  personalCatsOf(type).forEach(function (c) { if (c.id === cat) catOk = true; });
+  if (!catOk) { toast('카테고리를 먼저 골라 주세요 👆', 3000); return; }
   if (!amount) { toast('금액을 입력해 주세요', 3000); if (amtEl) { try { amtEl.focus(); } catch (e) {} } return; }
   state.personalExpenses.push({
-    id: uid('pe'), date: date, cat: cat, amount: amount, memo: memo,
+    id: uid('pe'), date: date, type: type, cat: cat, amount: amount, memo: memo,
     createdAt: nowISO(), updatedAt: ''
   });
   var moved = false;
@@ -4788,26 +5063,31 @@ function addPersonalQuick() {
     state.ui.anchor = ymOf(date) + '-01';
     moved = true;
   }
-  peDraft = { date: date, cat: cat, amount: '', memo: '' };
+  peDraft = { type: type, date: date, cat: cat, amount: '', memo: '' };
   save(true);
   render();
   var again = $('#pe-amount');
   if (again) { try { again.focus(); } catch (e) {} }
-  toast(moved ? ('저장했어요 — ' + Number(ymOf(date).slice(5, 7)) + '월 기록으로 이동했어요') : '저장했어요 👛', 2600);
+  toast(moved
+    ? ('저장했어요 — ' + Number(ymOf(date).slice(5, 7)) + '월 기록으로 이동했어요')
+    : ('저장했어요 — ' + (type === 'income' ? '+' : '-') + nf(amount) + '원 ' + personalCatName(cat)), 2600);
 }
 
 function openPersonalModal(id) {
   var p = null;
   (state.personalExpenses || []).forEach(function (x) { if (x.id === id) p = x; });
   if (!p) return;
-  var picks = PERSONAL_CATS.map(function (c) {
-    return '<button type="button" class="pe-pick pcat" data-cat="' + c.id + '" data-act="pe-e-pick" data-catid="' + c.id + '" aria-pressed="' + (p.cat === c.id ? 'true' : 'false') + '">' + c.emoji + ' ' + esc(c.name) + '</button>';
-  }).join('');
+  var type = personalTypeOf(p);
+  var picks = personalPicksHtml(type, 'pe-e-pick', p.cat);
+  var typeBtn = function (t) {
+    return '<button type="button" data-act="pe-e-type" data-type="' + t + '" aria-pressed="' + (type === t ? 'true' : 'false') + '">' + PERSONAL_TYPE_LABEL[t] + '</button>';
+  };
   var html = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pe-title">' +
     '<form id="pe-edit-form" novalidate>' +
-    '<div class="modal-head"><h2 id="pe-title">' + personalCatEmoji(p.cat) + ' 개인 지출 수정</h2>' +
+    '<div class="modal-head"><h2 id="pe-title">' + personalCatEmoji(p.cat) + ' 개인 ' + PERSONAL_TYPE_LABEL[type] + ' 수정</h2>' +
     '<button type="button" class="x" data-act="close-modal" aria-label="닫기">✕</button></div>' +
     '<div class="modal-body"><div class="form-grid">' +
+    '<div class="field span2"><label>구분</label><div class="seg" role="group" aria-label="지출·수입">' + typeBtn('expense') + typeBtn('income') + '</div><input type="hidden" id="pe-e-type" value="' + type + '"></div>' +
     '<div class="field"><label for="pe-e-date">날짜</label><input id="pe-e-date" type="date" value="' + esc(p.date) + '" required></div>' +
     '<div class="field"><label for="pe-e-amount">금액</label><div class="amount-wrap"><input id="pe-e-amount" type="number" min="0" step="10" inputmode="numeric" value="' + p.amount + '"><span class="unit">원</span></div></div>' +
     '<div class="field span2"><label>카테고리</label><div class="pe-picks" id="pe-e-picks">' + picks + '</div><input type="hidden" id="pe-e-cat" value="' + esc(p.cat) + '"></div>' +
@@ -4830,13 +5110,16 @@ function savePersonalEdit() {
   var p = null;
   (state.personalExpenses || []).forEach(function (x) { if (x.id === id) p = x; });
   if (!p) { closeModal(); return; }
+  var type = (($('#pe-e-type') || {}).value === 'income') ? 'income' : 'expense';
   var date = String(($('#pe-e-date') || {}).value || p.date).slice(0, 10);
-  var cat = ($('#pe-e-cat') || {}).value || p.cat;
+  var cat = ($('#pe-e-cat') || {}).value || '';
   var amount = Math.round(num(($('#pe-e-amount') || {}).value));
   var memo = String(($('#pe-e-memo') || {}).value || '').trim();
-  if (!personalCatOf(cat)) { toast('카테고리를 골라 주세요'); return; }
+  var catOk = false;
+  personalCatsOf(type).forEach(function (c) { if (c.id === cat) catOk = true; });
+  if (!catOk) { toast('카테고리를 골라 주세요'); return; }
   if (!amount) { toast('금액을 입력해 주세요'); return; }
-  p.date = date; p.cat = cat; p.amount = amount; p.memo = memo; p.updatedAt = nowISO();
+  p.type = type; p.date = date; p.cat = cat; p.amount = amount; p.memo = memo; p.updatedAt = nowISO();
   closeModal();
   save(true);
   render();
@@ -4847,7 +5130,7 @@ function deletePersonalExpense(id) {
   var p = null;
   (state.personalExpenses || []).forEach(function (x) { if (x.id === id) p = x; });
   if (!p) return;
-  var msg = dateKo(p.date) + ' · ' + personalCatName(p.cat) + ' · ' + nf(p.amount) + '원\n이 개인 지출 기록을 지울까요?';
+  var msg = dateKo(p.date) + ' · ' + personalTypeLabel(p) + ' · ' + personalCatName(p.cat) + ' · ' + nf(p.amount) + '원\n이 개인 ' + personalTypeLabel(p) + ' 기록을 지울까요?';
   if (!confirm(msg)) return;
   state.personalExpenses = (state.personalExpenses || []).filter(function (x) { return x.id !== id; });
   if ($('#overlay')) closeModal();
@@ -4858,12 +5141,12 @@ function deletePersonalExpense(id) {
 
 function exportPersonalCSV() {
   var list = personalFiltered().slice().sort(function (a, b) { return String(a.date) < String(b.date) ? -1 : 1; });
-  var lines = [['날짜', '카테고리', '메모', '금액(원)'].map(csvCell).join(',')];
+  var lines = [['날짜', '구분', '카테고리', '메모', '금액(원)'].map(csvCell).join(',')];
   list.forEach(function (p) {
-    lines.push([p.date, personalCatName(p.cat), p.memo || '', p.amount].map(csvCell).join(','));
+    lines.push([p.date, personalTypeLabel(p), personalCatName(p.cat), p.memo || '', (personalTypeOf(p) === 'income' ? 1 : -1) * Math.round(num(p.amount))].map(csvCell).join(','));
   });
   var tag = state.ui.period === 'year' ? anchorYear() : anchorYM();
-  download(safeFileName('개인지출_' + tag + '_' + todayISO()) + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  download(safeFileName('개인수입지출_' + tag + '_' + todayISO()) + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
   toast(list.length + '건 CSV로 내려받았어요');
 }
 
@@ -5748,6 +6031,41 @@ function wireEvents() {
         e.preventDefault();
         setPePick(node.dataset.catid || '');
         break;
+      case 'pe-type':
+        e.preventDefault();
+        setPeType(node.dataset.type || 'expense');
+        break;
+      case 'pe-day':
+        e.preventDefault();
+        pickPersonalDay(node.dataset.date || '');
+        break;
+      case 'pe-month':
+        e.preventDefault();
+        if (node.dataset.ym) {
+          state.ui.period = 'month';
+          state.ui.anchor = node.dataset.ym + '-01';
+          save();
+          render();
+        }
+        break;
+      case 'pe-e-type':
+        e.preventDefault();
+        var peENewType = node.dataset.type === 'income' ? 'income' : 'expense';
+        var peETypeBox = $('#pe-e-type');
+        if (peETypeBox) peETypeBox.value = peENewType;
+        var peECatBox = $('#pe-e-cat');
+        var peEOldCat = peECatBox ? peECatBox.value : '';
+        var peEKeep = '';
+        personalCatsOf(peENewType).forEach(function (c) { if (c.id === peEOldCat) peEKeep = peEOldCat; });
+        if (peECatBox) peECatBox.value = peEKeep;
+        var peEPicks = $('#pe-e-picks');
+        if (peEPicks) peEPicks.innerHTML = personalPicksHtml(peENewType, 'pe-e-pick', peEKeep);
+        $$('#pe-edit-form [data-act="pe-e-type"]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.type === peENewType ? 'true' : 'false');
+        });
+        var peETitle = $('#pe-title');
+        if (peETitle) peETitle.textContent = '개인 ' + PERSONAL_TYPE_LABEL[peENewType] + ' 수정';
+        break;
       case 'pe-e-pick':
         e.preventDefault();
         var peEcat = node.dataset.catid || '';
@@ -6030,7 +6348,7 @@ function wireEvents() {
 
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'pe-date') { peDraft.date = t.value; return; }
+    if (t.id === 'pe-date') { peDraft.date = t.value; personalSyncSel(); return; }
     if (t.matches && t.matches('[data-act="product-sell-input"]')) {
       setProductSell(t.dataset.id, t.value);
       return;
