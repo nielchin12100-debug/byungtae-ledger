@@ -2551,7 +2551,7 @@ function chartBarsLine(data, opts) {
   var xStep = innerW / data.length;
   var barW = Math.min(17, xStep * 0.26);
   var svg = [];
-  svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="월별 매출과 지출, 순이익 추이">');
+  svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="월별 매출과 지출, 현금 흐름 추이">');
   // 그리드
   for (var g = 0; g <= 4; g++) {
     var y = padT + (innerH * g) / 4;
@@ -3127,9 +3127,10 @@ function renderLedgerTable() {
   var tt = totals(list);
   if (sumEl) {
     var pnlNow = pnlTotals();
-    sumEl.innerHTML = '<b>' + list.length + '건</b> · 매출 ' + nf(tt.sale) + ' · 사입 ' + nf(tt.purchase) + ' · 경비 ' + nf(tt.expense) +
-      ' · <b>현금 흐름 ' + nf(tt.profit) + '</b>' +
-      ' <span class="muted" title="원가표 판매 수량 기준 · 전체 누적">· 순이익(원가표) ' + (pnlNow.sold ? nf(pnlNow.net) : '-') + '</span>';
+    sumEl.innerHTML =
+      '<span style="display:block"><b>' + list.length + '건</b> · 매출 ' + nf(tt.sale) + ' · 사입 ' + nf(tt.purchase) + ' · 경비 ' + nf(tt.expense) +
+      ' · <b>현금 흐름 ' + nf(tt.profit) + '</b></span>' +
+      '<span style="display:block;margin-top:2px" title="원가표 판매 수량 기준 · 기간과 무관한 전체 누적">순이익(원가표 기준 · 전체 누적) <b>' + (pnlNow.sold ? nf(pnlNow.net) + '원' : '-') + '</b></span>';
   }
   wrap.innerHTML = ledgerTableHtml(list, {});
   if (prevScroll) {
