@@ -346,12 +346,14 @@ tr:hover .row-actions{opacity:1}
 .ro-move:active{transform:scale(.96)}
 [data-theme="dark"] .ro-move{border-color:#4A3F6B;background:#2E2743;color:#CFC3F0}
 [data-theme="dark"] .ro-move:hover{background:#3A3155;border-color:#5D5080;color:#E4DCFA}
-/* 판매 수량 스테퍼 */
-.qty-step{display:inline-flex;align-items:center;gap:3px;justify-content:flex-end}
+/* 판매 수량 스테퍼 (아담하게: − 48 + ≈ 96px) */
+.qty-step{display:inline-flex;align-items:center;gap:3px;justify-content:flex-end;flex:none;white-space:nowrap}
 .qty-step button{width:21px;height:21px;border-radius:999px;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);padding:0;flex:none}
 .qty-step button:hover{background:var(--accent-weak);color:var(--accent-ink);border-color:#F8C79A}
 .qty-step button:active{transform:scale(.94)}
-.qty-step input{width:46px;text-align:center;padding:3px 2px;font-size:12.5px;font-weight:750;border-radius:8px;font-variant-numeric:tabular-nums}
+.qty-step input[type="number"]{width:48px;min-width:0;flex:none;box-sizing:border-box;text-align:center;padding:3px 2px;font-size:12.5px;font-weight:750;border-radius:8px;font-variant-numeric:tabular-nums}
+/* 판매 수량 열은 내용 폭만 쓰고 늘어나지 않게 */
+table.tbl th.qty-cell,table.tbl td.qty-cell{width:1%;padding-left:6px;padding-right:6px;white-space:nowrap}
 [data-theme="dark"] .qty-step button:hover{background:#472B1A;border-color:#5A4232;color:#FDC999}
 
 /* ---------- forms ---------- */
@@ -3568,10 +3570,10 @@ function renderProductTable() {
     return;
   }
   var html = [];
-  html.push('<div class="table-scroll"><table class="tbl" style="min-width:1850px"><thead><tr>' +
+  html.push('<div class="table-scroll"><table class="tbl" style="min-width:1620px"><thead><tr>' +
     '<th>상품명</th><th>주 구매처</th><th class="r">매입가</th><th class="r">관세</th><th class="r">수입<br>부가세</th>' +
     '<th class="r">배송·<br>관세사</th><th class="r">포장·덤</th><th class="r">총 사입원가</th><th class="r">개당<br>사입원가</th><th class="r">판매가</th><th class="r">수수료·<br>매출세</th>' +
-    '<th class="r">개당 순이익</th><th class="r">판매 수량</th><th class="r">총 순이익</th><th class="r">마진율</th><th></th></tr></thead><tbody>');
+    '<th class="r">개당 순이익</th><th class="r qty-cell">판매 수량</th><th class="r">총 순이익</th><th class="r">마진율</th><th></th></tr></thead><tbody>');
   list.forEach(function (p) {
     var buyWon = productBuyWon(p);
     var duty = productDuty(p);
@@ -3615,7 +3617,7 @@ function renderProductTable() {
       '<span class="unit">원</span></div></td>' +
       '<td class="r num muted">' + ((num(p.feeRate) || uiVatSalesOn()) ? nf(fee) + ' <span class="tiny">(' + pct(productFeeRate(p), 1) + ')</span>' : '-') + '</td>' +
       '<td class="r num" style="font-weight:750;color:' + (profit < 0 ? 'var(--danger)' : 'inherit') + '">' + nf(profit) + '</td>' +
-      '<td class="r"><div class="qty-step">' +
+      '<td class="r qty-cell"><div class="qty-step">' +
       '<button type="button" data-act="product-qty" data-id="' + esc(p.id) + '" data-delta="-1" title="1개 줄이기" aria-label="판매 수량 1개 줄이기">−</button>' +
       '<input type="number" min="0" step="1" inputmode="numeric" value="' + sold + '" data-act="product-qty-input" data-id="' + esc(p.id) + '" title="판매 수량 (직접 입력)" aria-label="' + esc(p.name) + ' 판매 수량">' +
       '<button type="button" data-act="product-qty" data-id="' + esc(p.id) + '" data-delta="1" title="1개 늘리기" aria-label="판매 수량 1개 늘리기">+</button>' +
