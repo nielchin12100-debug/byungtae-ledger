@@ -4749,6 +4749,11 @@ function signedWon(n) {
   n = Math.round(Number(n) || 0);
   return (n < 0 ? '-' : '') + nf(Math.abs(n)) + '원';
 }
+function personalSigned(type, amount) {
+  var n = Math.round(Number(amount) || 0);
+  if (!n) return '0';
+  return (type === 'income' ? '+' : '-') + nf(n);
+}
 
 /* --- 날짜별 수입·지출 합계 (달력용) --- */
 function personalMonthTotalsMap(ym) {
@@ -4840,13 +4845,14 @@ function personalCalendarBlockHtml() {
   if (isYear) {
     hint = '한 달을 누르면 그 달 달력으로 열려요';
   } else if (mt.n) {
-    hint = '수입 <b class="pe-in">+' + nf(mt.income) + '</b> · 지출 <b class="pe-out">-' + nf(mt.expense) + '</b> · 순수익 <b>' + signedWon(mt.net) + '</b>';
+    hint = '수입 <b class="pe-in">' + personalSigned('income', mt.income) + '</b> · 지출 <b class="pe-out">' + personalSigned('expense', mt.expense) + '</b> · 순수익 <b>' + signedWon(mt.net) + '</b>';
   } else {
     hint = '기록이 없어요 — 날짜 칸을 누르면 그 날짜로 바로 적을 수 있어요';
   }
+  var selInView = !!sel && (isYear ? yearOf(sel) === String(anchorYear()) : ymOf(sel) === ym);
   var legend = isYear
-    ? (selKo ? '고른 날짜 <b>' + esc(selKo) + '</b>' : '')
-    : (selKo ? '고른 날짜 <b>' + esc(selKo) + '</b> — 아래 <b>바로 적기</b>에 채워 뒀어요' : '날짜 칸을 누르면 그 날짜로 바로 적을 수 있어요');
+    ? (selInView ? '고른 날짜 <b>' + esc(selKo) + '</b>' : '')
+    : (selInView ? '고른 날짜 <b>' + esc(selKo) + '</b> — 아래 <b>바로 적기</b>에 채워 뒀어요' : '날짜 칸을 누르면 그 날짜로 바로 적을 수 있어요');
   var html = [];
   html.push('<div class="card"><div class="card-head"><h2>' + head + '</h2><div class="hint">' + hint + '</div></div>');
   html.push('<div class="card-body" style="padding-top:10px">');
@@ -4928,8 +4934,8 @@ function personalSummaryHtml() {
   var activeCat = (!f.cat || f.cat === 'all') ? 'all' : f.cat;
   var html = [];
   html.push('<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">');
-  html.push(kpiCard({ label: word + ' 수입', dot: '#2E7D68', value: '<span class="pe-in">+' + nf(tt.income) + '</span>', sub: tt.incomeCount ? '기록 ' + nf(tt.incomeCount) + '건' : '수입 기록 없음' }));
-  html.push(kpiCard({ label: word + ' 지출', dot: 'var(--accent)', value: '<span class="pe-out">-' + nf(tt.expense) + '</span>', sub: tt.expenseCount ? '기록 ' + nf(tt.expenseCount) + '건' : '지출 기록 없음' }));
+  html.push(kpiCard({ label: word + ' 수입', dot: '#2E7D68', value: '<span class="pe-in">' + personalSigned('income', tt.income) + '</span>', sub: tt.incomeCount ? '기록 ' + nf(tt.incomeCount) + '건' : '수입 기록 없음' }));
+  html.push(kpiCard({ label: word + ' 지출', dot: 'var(--accent)', value: '<span class="pe-out">' + personalSigned('expense', tt.expense) + '</span>', sub: tt.expenseCount ? '기록 ' + nf(tt.expenseCount) + '건' : '지출 기록 없음' }));
   html.push(kpiCard({ accent: true, label: '순수익 (수입 − 지출)', value: signedWon(tt.net), sub: tt.n ? (tt.net >= 0 ? '이만큼 남았어요 🌿' : '쓴 돈이 더 많아요') : '아직 기록이 없어요' }));
   html.push(kpiCard({ label: '하루 평균 지출', value: won(avg), sub: word + ' ' + nf(dayCount) + '일 기준' }));
   html.push('</div>');
@@ -4972,7 +4978,7 @@ function personalTableHtml(list) {
       '<button type="button" class="danger" data-act="pe-del" data-id="' + esc(p.id) + '" title="삭제" aria-label="삭제">' + PE_ICON_TRASH + '</button>' +
       '</div></td></tr>');
   });
-  html.push('</tbody><tfoot><tr><td colspan="4">합계 (표시된 ' + nf(list.length) + '건) · 지출 <b class="pe-out">-' + nf(tt.expense) + '</b> · 수입 <b class="pe-in">+' + nf(tt.income) + '</b></td>' +
+  html.push('</tbody><tfoot><tr><td colspan="4">합계 (표시된 ' + nf(list.length) + '건) · 지출 <b class="pe-out">' + personalSigned('expense', tt.expense) + '</b> · 수입 <b class="pe-in">' + personalSigned('income', tt.income) + '</b></td>' +
     '<td class="r num" style="font-weight:800">' + signedWon(tt.net) + '</td><td></td></tr></tfoot></table></div>');
   return html.join('');
 }
@@ -4982,7 +4988,7 @@ function renderPersonalDynamic() {
   var list = personalFiltered();
   var tt = personalTotals(list);
   if (sumEl) sumEl.innerHTML = personalSummaryHtml();
-  if (hint) hint.innerHTML = '<b>' + nf(list.length) + '건</b> · 지출 <b class="pe-out">-' + nf(tt.expense) + '</b> · 수입 <b class="pe-in">+' + nf(tt.income) + '</b>';
+  if (hint) hint.innerHTML = '<b>' + nf(list.length) + '건</b> · 지출 <b class="pe-out">' + personalSigned('expense', tt.expense) + '</b> · 수입 <b class="pe-in">' + personalSigned('income', tt.income) + '</b>';
   if (calCard) calCard.innerHTML = personalCalendarBlockHtml();
   if (wrap) wrap.innerHTML = personalTableHtml(list);
   renderNav();
