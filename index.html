@@ -1818,6 +1818,7 @@ function normalizeState(raw) {
       sell: Math.max(0, Math.round(num(p.sell))),
       feeRate: Math.max(0, num(p.feeRate)),
       soldQty: Math.max(0, Math.round(num(p.soldQty))),
+      packQty: Math.max(1, Math.round(num(p.packQty)) || 1),
       memo: String(p.memo == null ? '' : p.memo).trim(),
       sample: p.sample === true,
       createdAt: p.createdAt || nowISO(),
