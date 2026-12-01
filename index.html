@@ -230,6 +230,7 @@ h1,h2,h3,h4,p{margin:0}
 .card-body{padding:14px 18px 18px}
 .grid{display:grid;gap:14px}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 .kpi{padding:15px 16px 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--panel);box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
 .kpi .k-label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:650}
 .kpi .k-value{font-size:21px;font-weight:800;letter-spacing:-.03em;margin-top:7px;line-height:1.15;color:var(--ink)}
@@ -237,6 +238,32 @@ h1,h2,h3,h4,p{margin:0}
 .kpi.accent{background:linear-gradient(160deg,#FFF1DF,var(--panel) 72%);border-color:#FBD7B0}
 [data-theme="dark"] .kpi.accent{background:linear-gradient(160deg,#33231A,var(--panel) 72%);border-color:#4A3628}
 .kpi .swatch{width:8px;height:8px;border-radius:3px}
+/* ---------- 현금 흐름 ↔ 실제 장사 손익 ---------- */
+.pnl-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.pnl-col{border:1.5px solid var(--line);border-radius:16px;padding:13px 15px 12px;background:var(--panel-2)}
+.pnl-col.accent{border-color:#FBD7B0;background:linear-gradient(165deg,#FFF6EA,var(--panel) 62%)}
+[data-theme="dark"] .pnl-col.accent{border-color:#4A3628;background:linear-gradient(165deg,#2F231B,var(--panel) 62%)}
+.pnl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pnl-tag{font-size:11px;font-weight:800;padding:2.5px 8px;border-radius:999px;letter-spacing:-.01em;white-space:nowrap}
+.pnl-tag.cash{background:var(--accent-weak);color:var(--accent-ink)}
+.pnl-tag.real{background:#E7F0DE;color:#3F6B33}
+[data-theme="dark"] .pnl-tag.real{background:#2A3320;color:#BCD5A8}
+.pnl-period{font-size:11px;color:var(--muted);margin-left:auto;text-align:right}
+.pnl-rows{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.pnl-rows li{display:flex;align-items:baseline;gap:10px;font-size:12.5px;color:var(--ink-2)}
+.pnl-rows li span{flex:1;min-width:0}
+.pnl-rows li b{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);white-space:nowrap}
+.pnl-rows li b.neg{color:var(--purchase)}
+.pnl-sum{display:flex;align-items:baseline;gap:10px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-2);font-size:12.5px}
+.pnl-sum span{flex:1;font-weight:750;color:var(--ink)}
+.pnl-sum b{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.pnl-total{display:flex;align-items:baseline;gap:10px;margin-top:9px;padding:9px 11px;border-radius:12px;background:var(--accent-weak)}
+.pnl-total span{flex:1;font-size:12.5px;font-weight:800;color:var(--accent-ink)}
+.pnl-total b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.pnl-total b.down{color:var(--danger)}
+.pnl-note{margin:9px 0 0;font-size:11px;color:var(--muted);line-height:1.55}
+.pnl-empty{font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.pnl-empty b{color:var(--ink)}
 .trend{font-size:11.5px;font-weight:700;padding:1px 6px;border-radius:999px}
 .trend.up{color:#3F6B33;background:#EAF2E2}
 .trend.down{color:var(--danger);background:var(--danger-weak)}
@@ -594,6 +621,7 @@ button.sync-badge:hover{background:var(--panel-2)}
 /* ---------- responsive ---------- */
 @media (max-width:1240px){
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
   .two-col{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:1080px){
@@ -614,6 +642,8 @@ button.sync-badge:hover{background:var(--panel-2)}
   .nav-btn{padding:7px 11px;white-space:nowrap}
   .sidebar-foot,.sidebar-note{display:none}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pnl-cols{grid-template-columns:minmax(0,1fr)}
   .three-col{grid-template-columns:1fr}
   .form-grid{grid-template-columns:1fr}
   .topbar{flex-wrap:wrap}
@@ -2555,7 +2585,7 @@ function chartBarsLine(data, opts) {
   var line = pts.map(function (p) { return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' ');
   svg.push('<polyline points="' + line + '" fill="none" stroke="var(--profit)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>');
   pts.forEach(function (p) {
-    svg.push('<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.6" fill="var(--panel)" stroke="var(--profit)" stroke-width="1.8"><title>' + esc(monthLabel(p.d.ym)) + ' 순이익 ' + esc(won(p.d.profit)) + '</title></circle>');
+    svg.push('<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="2.6" fill="var(--panel)" stroke="var(--profit)" stroke-width="1.8"><title>' + esc(monthLabel(p.d.ym)) + ' 현금 흐름 ' + esc(won(p.d.profit)) + '</title></circle>');
   });
   svg.push('</svg>');
   return svg.join('');
@@ -2629,7 +2659,7 @@ var FOCUS_TABS = {
     group: '용도별', kind: 'personal', noun: '개인 소장',
     sub: '팔지 않고 내가 소장하는 것 — 사업 손익에서는 빼고 따로 봅니다',
     preset: { kind: 'personal' },
-    note: '개인 소장은 사업자 통관으로 들어와도 파는 물건이 아니라서 대시보드의 사입·경비·순이익에는 넣지 않습니다. 대신 세금 계산(매입세액 공제·필요경비 참고)에는 기본으로 함께 들어가요.'
+    note: '개인 소장은 사업자 통관으로 들어와도 파는 물건이 아니라서 대시보드의 사입 지출·경비·현금 흐름에는 넣지 않습니다. 대신 세금 계산(매입세액 공제·필요경비 참고)에는 기본으로 함께 들어가요.'
   },
   gift: {
     group: '용도별', kind: 'gift', noun: '선물용',
@@ -2798,28 +2828,40 @@ function renderDashboard() {
     html.push('<div class="note"><span class="ni">ⓘ</span><div>' + esc(periodLabelText()) + ' 기록이 없습니다. 다른 달로 옮기거나 거래를 추가해 보세요.</div></div>');
   }
 
-  html.push('<div class="kpis">');
-  html.push(kpiCard({ label: '총 매출', dot: 'var(--sale)', value: won(tt.sale), sub: comparisonText(tt.sale, pt.sale, compareLabel) }));
+  var pnl = pnlTotals();
+  html.push('<div class="kpis six">');
+  html.push(kpiCard({ label: '매출 (입금)', dot: 'var(--sale)', value: won(tt.sale), sub: comparisonText(tt.sale, pt.sale, compareLabel) }));
   html.push(kpiCard({
-    label: '사입 원가', dot: 'var(--purchase)', value: won(tt.purchase),
+    label: '사입 지출 (현금)', dot: 'var(--purchase)', value: won(tt.purchase),
     sub: (tt.sale > 0 ? '매출의 ' + pct((tt.purchase / tt.sale) * 100, 1) : '&nbsp;') +
       (tt.personal ? '<span style="display:block;margin-top:3px">개인 소장 ' + shortWon(tt.personal) + ' 제외</span>' : '')
   }));
   html.push(kpiCard({
-    label: '경비', dot: 'var(--expense)', value: won(tt.expense),
+    label: '경비 (현금)', dot: 'var(--expense)', value: won(tt.expense),
     sub: (tt.sale > 0 ? '매출의 ' + pct((tt.expense / tt.sale) * 100, 1) : '&nbsp;') +
       (tt.gift ? '<span style="display:block;margin-top:3px">선물용 ' + shortWon(tt.gift) + ' 포함</span>' : '')
   }));
   html.push(kpiCard({
-    label: '순이익', accent: true, value: won(tt.profit),
+    label: '현금 흐름', value: won(tt.profit),
     tone: tt.profit < 0 ? 'var(--danger)' : '',
-    sub: '마진율 <b>' + pct(tt.margin, 1) + '</b>' + (tt.sale > 0 && tt.margin < 20 ? ' · <span style="color:var(--warn)">20% 미만</span>' : '')
+    sub: '매출 − 사입 − 경비' + (tt.sale > 0 ? ' · 매출 대비 <b>' + pct(tt.margin, 1) + '</b>' : '')
+  }));
+  html.push(kpiCard({
+    label: '순이익 (원가표)', accent: true, value: pnl.sold ? won(pnl.net) : '0원',
+    tone: pnl.sold && pnl.net < 0 ? 'var(--danger)' : '',
+    sub: pnl.sold
+      ? '전체 누적 · 상품 순이익 ' + shortWon(pnl.profit) + ' − 경비 ' + shortWon(pnl.expense) +
+        '<span style="display:block;margin-top:3px">판매 ' + nf(pnl.sold) + '개 기준</span>'
+      : '원가표에 판매 수량 입력 시 계산 <a href="#" data-act="nav" data-page="products">원가표 →</a>'
   }));
   html.push(kpiCard({
     label: '미수·정산대기', dot: 'var(--warn)', value: won(tt.pending),
     sub: tt.pendingCount ? '<a href="#" data-act="jump-pending">' + tt.pendingCount + '건 보기 →</a>' : '없음'
   }));
   html.push('</div>');
+
+  // 현금 흐름 ↔ 실제 장사 손익
+  html.push(pnlCompareHtml(tt, pnl));
 
   // 차트 + 도넛
   var highlight = monthly ? Number(anchorYM().slice(5, 7)) - 1 : null;
@@ -2831,9 +2873,9 @@ function renderDashboard() {
   }
 
   html.push('<div class="two-col">');
-  html.push('<div class="card"><div class="card-head"><h2>' + year + '년 월별 흐름</h2><div class="hint">막대 매출·지출 / 선 순이익</div></div><div class="card-body">');
+  html.push('<div class="card"><div class="card-head"><h2>' + year + '년 월별 흐름</h2><div class="hint">막대 매출·지출 / 선 현금 흐름</div></div><div class="card-body">');
   html.push('<div class="chart-wrap">' + chartBarsLine(series, { highlightIndex: highlight, height: 322 }) + '</div>');
-  html.push('<div class="legend"><span><i style="background:var(--sale)"></i>매출</span><span><i style="background:var(--purchase)"></i>지출(사입+경비)</span><span><i style="background:var(--profit)"></i>순이익</span></div>');
+  html.push('<div class="legend"><span><i style="background:var(--sale)"></i>매출</span><span><i style="background:var(--purchase)"></i>지출(사입+경비)</span><span><i style="background:var(--profit)"></i>현금 흐름</span></div>');
   html.push('</div></div>');
 
   html.push('<div class="card"><div class="card-head"><h2>지출 구성</h2><div class="hint">' + esc(periodLabelText()) + '</div></div><div class="card-body">');
@@ -2849,7 +2891,7 @@ function renderDashboard() {
   // 월별 표 + 채널/최근
   html.push('<div class="two-col">');
   html.push('<div class="card"><div class="card-head"><h2>' + year + '년 월별 결산</h2><div class="hint">행을 누르면 그 달로 이동</div></div><div class="card-body" style="padding-top:10px">');
-  html.push('<div class="table-scroll"><table class="tbl monthly"><thead><tr><th>월</th><th class="r">매출</th><th class="r">사입</th><th class="r">경비</th><th class="r">순이익</th></tr></thead><tbody>');
+  html.push('<div class="table-scroll"><table class="tbl monthly"><thead><tr><th>월</th><th class="r">매출</th><th class="r">사입</th><th class="r">경비</th><th class="r">현금 흐름</th></tr></thead><tbody>');
   var ySale = 0, yPurchase = 0, yExpense = 0, yProfit = 0;
   series.forEach(function (r) {
     ySale += r.sale; yPurchase += r.purchase; yExpense += r.expense; yProfit += r.profit;
@@ -3070,7 +3112,7 @@ function ledgerTableHtml(list, opts) {
       '</div></td></tr>');
     if (openItemRows[t.id] && itemsCount(t)) html.push(itemsDetailRowHtml(t));
   });
-  html.push('</tbody><tfoot><tr><td colspan="9">합계 (표시된 ' + rows.length + '건) · 매출 ' + nf(tt.sale) + ' / 지출 ' + nf(tt.cost) + '</td><td class="r num">순이익 ' + nf(tt.profit) + '</td><td></td></tr></tfoot></table></div>');
+  html.push('</tbody><tfoot><tr><td colspan="9">합계 (표시된 ' + rows.length + '건) · 매출 ' + nf(tt.sale) + ' / 지출 ' + nf(tt.cost) + '</td><td class="r num">현금 흐름 ' + nf(tt.profit) + '</td><td></td></tr></tfoot></table></div>');
   if (list.length > LIMIT) html.push('<div class="tiny muted" style="margin-top:8px">' + LIMIT + '건까지만 표시합니다. CSV로 전체 내려받거나 검색으로 좁혀 보세요.</div>');
   return html.join('');
 }
@@ -3084,7 +3126,10 @@ function renderLedgerTable() {
   var list = filteredTx();
   var tt = totals(list);
   if (sumEl) {
-    sumEl.innerHTML = '<b>' + list.length + '건</b> · 매출 ' + nf(tt.sale) + ' · 사입 ' + nf(tt.purchase) + ' · 경비 ' + nf(tt.expense) + ' · 순이익 ' + nf(tt.profit);
+    var pnlNow = pnlTotals();
+    sumEl.innerHTML = '<b>' + list.length + '건</b> · 매출 ' + nf(tt.sale) + ' · 사입 ' + nf(tt.purchase) + ' · 경비 ' + nf(tt.expense) +
+      ' · <b>현금 흐름 ' + nf(tt.profit) + '</b>' +
+      ' <span class="muted" title="원가표 판매 수량 기준 · 전체 누적">· 순이익(원가표) ' + (pnlNow.sold ? nf(pnlNow.net) : '-') + '</span>';
   }
   wrap.innerHTML = ledgerTableHtml(list, {});
   if (prevScroll) {
@@ -3145,7 +3190,7 @@ function renderFocus(page) {
   html.push('</div>');
 
   if (page === 'personal') {
-    html.push('<div class="note"><span class="ni">ⓘ</span><div><b>개인 소장은 사업 손익에서 빠집니다.</b> 대시보드의 사입 원가·경비·순이익·마진율에는 넣지 않아서 실제 장사 성적이 흐려지지 않아요. 다만 사업자 통관으로 들어온 매입이라 <b>세금 계산</b>의 매입세액 공제·필요경비 참고액에는 기본으로 함께 들어갑니다 (세금 계산 화면에서 켜고 끌 수 있어요).</div></div>');
+    html.push('<div class="note"><span class="ni">ⓘ</span><div><b>개인 소장은 사업 손익에서 빠집니다.</b> 대시보드의 사입 지출·경비·현금 흐름·현금 마진율에는 넣지 않아서 실제 장사 성적이 흐려지지 않아요. 다만 사업자 통관으로 들어온 매입이라 <b>세금 계산</b>의 매입세액 공제·필요경비 참고액에는 기본으로 함께 들어갑니다 (세금 계산 화면에서 켜고 끌 수 있어요).</div></div>');
   } else if (page === 'gift') {
     html.push('<div class="note"><span class="ni">ⓘ</span><div><b>선물용은 사업 경비(판촉비)로 잡힙니다.</b> 대시보드의 경비에 그대로 포함되고, 증빙이 있으면 매입세액 공제에도 들어가요. 카테고리는 “선물용·사은품”으로 기본 선택됩니다.</div></div>');
   } else if (page === 'outsource') {
@@ -3258,6 +3303,79 @@ function productSoldQty(p) { return Math.max(0, Math.round(num(p && p.soldQty)))
 function productTotalProfit(p) { return productProfit(p) * productSoldQty(p); }
 function marginClass(m) { return m >= 20 ? 'ok' : (m >= 10 ? 'warn' : 'bad'); }
 
+/* ---------- 9-2-1. 실제 장사 손익 (원가표 판매 수량 기준) ---------- */
+/* 현금 흐름(totals().profit)과 달리, 팔린 상품의 사입원가와 그걸로 얻은 이익만 계산한다.
+   원가표의 판매 수량은 월 구분이 없어서 전체 누적 기준으로 집계한다. */
+function pnlTotals() {
+  var all = state.products || [];
+  var o = { sold: 0, count: 0, revenue: 0, cost: 0, fee: 0, profit: 0, noSell: 0, expense: 0, net: 0, margin: 0 };
+  all.forEach(function (p) {
+    var q = productSoldQty(p);
+    if (!q) return;
+    if (!(num(p.sell) > 0)) o.noSell += 1;
+    o.count += 1;
+    o.sold += q;
+    o.revenue += Math.round(Math.max(0, num(p.sell)) * q);
+    o.cost += productCost(p) * q;
+    o.fee += productFee(p) * q;
+    o.profit += productProfit(p) * q;
+  });
+  o.expense = sum(state.tx, function (t) {
+    return (t.kind === 'expense' || t.kind === 'gift') ? Math.round(Number(t.amount) || 0) : 0;
+  });
+  o.net = o.profit - o.expense;
+  o.margin = o.revenue > 0 ? (o.profit / o.revenue) * 100 : 0;
+  return o;
+}
+
+function pnlCompareHtml(tt, pnl) {
+  tt = tt || totals([]);
+  pnl = pnl || pnlTotals();
+  var html = [];
+  html.push('<div class="card"><div class="card-head"><h2>현금 흐름 ↔ 실제 장사 손익</h2>' +
+    '<div class="hint">통장에 든 돈 / 팔린 상품으로 번 돈</div></div><div class="card-body"><div class="pnl-cols">');
+
+  /* 왼쪽: 현금 흐름 (입금 − 출금) */
+  html.push('<div class="pnl-col">' +
+    '<div class="pnl-head"><span class="pnl-tag cash">현금 흐름</span>' +
+    '<span class="pnl-period">' + esc(periodLabelText()) + ' · 결제·입금한 날 기준</span></div>' +
+    '<ul class="pnl-rows">' +
+    '<li><span>매출 (입금)</span><b>' + wonSigned(tt.sale) + '</b></li>' +
+    '<li><span>사입 지출</span><b class="neg">' + (tt.purchase ? '−' + won(tt.purchase) : '0원') + '</b></li>' +
+    '<li><span>경비</span><b class="neg">' + (tt.expense ? '−' + won(tt.expense) : '0원') + '</b></li>' +
+    '</ul>' +
+    '<div class="pnl-total"><span>현금 흐름</span><b' + (tt.profit < 0 ? ' class="down"' : '') + '>' + wonSigned(tt.profit) + '</b></div>' +
+    '<p class="pnl-note">통장에 실제로 들어오고 나간 돈이에요. 사입은 <b>결제한 달</b>에 빠지고, 매출은 <b>입금된 달</b>에 들어와요. 사입한 물건이 아직 안 팔려 재고로 남아 있어도 현금은 이미 나간 돈이에요.</p></div>');
+
+  /* 오른쪽: 실제 장사 손익 (원가표) */
+  var right;
+  if (pnl.sold) {
+    right = '<ul class="pnl-rows">' +
+      '<li><span>매출 (판매가 × 판매 수량)</span><b>' + won(pnl.revenue) + '</b></li>' +
+      '<li><span>사입원가 (팔린 상품)</span><b class="neg">' + (pnl.cost ? '−' + won(pnl.cost) : '0원') + '</b></li>' +
+      '<li><span>수수료·세금</span><b class="neg">' + (pnl.fee ? '−' + won(pnl.fee) : '0원') + '</b></li>' +
+      '</ul>' +
+      '<div class="pnl-sum"><span>상품 순이익</span><b style="color:' + (pnl.profit < 0 ? 'var(--danger)' : 'inherit') + '">' + wonSigned(pnl.profit) + '</b></div>' +
+      '<ul class="pnl-rows" style="margin-top:9px">' +
+      '<li><span>경비 (전체 누적)</span><b class="neg">' + (pnl.expense ? '−' + won(pnl.expense) : '0원') + '</b></li>' +
+      '</ul>' +
+      '<div class="pnl-total"><span>최종 순이익</span><b' + (pnl.net < 0 ? ' class="down"' : '') + '>' + wonSigned(pnl.net) + '</b></div>' +
+      '<p class="pnl-note">원가표 판매 수량 <b>' + nf(pnl.sold) + '개</b>(' + nf(pnl.count) + '개 상품) 기준이에요. 사입원가는 결제한 달이 아니라 <b>팔린 상품</b>으로 계산해요' +
+      (pnl.noSell ? ' · 판매가 미입력 ' + nf(pnl.noSell) + '개 상품은 매출 0으로 잡혀요' : '') + '.</p>';
+  } else {
+    right = '<div class="pnl-empty">아직 원가표에 <b>판매 수량</b>이 들어간 상품이 없어요. 상품별 원가표에서 판매 개수를 넣으면 그 상품의 <b>사입원가</b>와 <b>그걸로 얻은 이익</b>만 골라 계산해 드려요.</div>' +
+      '<div style="margin-top:10px"><button class="btn btn-sm btn-primary" data-act="nav" data-page="products">원가표에서 판매 수량 넣기</button></div>' +
+      '<p class="pnl-note">예: 달력은 1개당 사입원가와 순이익이 이미 정해져 있어요. 판매 수량만 넣으면 12월에 들어온 정산금과 상관없이 <b>달력으로 번 이익만</b> 보여드려요.</p>';
+  }
+  html.push('<div class="pnl-col accent">' +
+    '<div class="pnl-head"><span class="pnl-tag real">실제 장사 손익</span>' +
+    '<span class="pnl-period">원가표 판매 수량 기준 · 전체 누적</span></div>' +
+    right + '</div>');
+
+  html.push('</div></div></div>');
+  return html.join('');
+}
+
 function filteredProducts() {
   var q = String(state.ui.prodQ || '').toLowerCase().trim();
   var list = (state.products || []).slice();
@@ -3293,7 +3411,7 @@ function productKpisHtml() {
   html.push(kpiCard({
     label: '누적 총 순이익', value: won(profitTotalAll), accent: profitTotalAll > 0,
     tone: profitTotalAll < 0 ? 'var(--danger)' : '',
-    sub: '개당 순이익 × 판매 수량'
+    sub: '개당 순이익 × 판매 수량 · 대시보드 순이익'
   }));
   html.push(kpiCard({
     label: '마진 20% 미만', value: lowCount + '개', tone: lowCount ? 'var(--danger)' : '',
@@ -4381,7 +4499,7 @@ function renderPersonal() {
   if (!el) return;
   var html = [];
   html.push('<div class="stack">');
-  html.push('<div class="note"><span class="ni">👛</span><div><b>내가 쓰는 돈만 따로 적는 개인용 가계부</b>예요. 여기 기록은 사업 장부와 완전히 떨어져 있어서 <b>대시보드 매출·사입·순이익과 간이과세 세금 계산에 전혀 들어가지 않아요.</b> JSON 백업·구글 시트 연동에는 사업 장부와 함께 저장됩니다.</div></div>');
+  html.push('<div class="note"><span class="ni">👛</span><div><b>내가 쓰는 돈만 따로 적는 개인용 가계부</b>예요. 여기 기록은 사업 장부와 완전히 떨어져 있어서 <b>대시보드 매출·사입·현금 흐름과 간이과세 세금 계산에 전혀 들어가지 않아요.</b> JSON 백업·구글 시트 연동에는 사업 장부와 함께 저장됩니다.</div></div>');
   html.push('<div id="pe-sum"></div>');
   html.push(personalFormHtml());
   html.push('<div class="card"><div class="card-head"><h2>내 지출 내역</h2>' +
@@ -4707,7 +4825,7 @@ function renderSettings() {
     '</ol></div></details>');
   html.push('<details class="fold"><summary>이 가계부의 구성</summary><div class="fold-body">' +
     '<ul>' +
-    '<li><b>대시보드</b> — 월/연 매출·사입·경비·순이익·마진율, 미수금, 월별 추이, 지출 구성, 채널 비중</li>' +
+    '<li><b>대시보드</b> — 월/연 매출·사입 지출·경비·<b>현금 흐름</b>과 원가표 판매 기준 <b>순이익</b>, 미수금, 월별 추이, 지출 구성, 채널 비중</li>' +
     '<li><b>거래 내역</b> — 매출/사입/경비 입력·수정·삭제, 검색·필터, 증빙·정산 상태</li>' +
     '<li><b>상품별 원가표</b> — 상품마다 사입 원가(엔화 자동 환산)·관세·수입 부가세·해외배송·관세사비·포장비를 넣은 실질 원가와 판매가·수수료·간이과세 매출세까지 빼고 마진율 관리, 20% 미만 경고</li>' +
     '<li><b>고정비·반복지출</b> — 임대료·통신비·구독 등 원클릭 등록과 사입 마진 계산기(원가표로 저장)</li>' +
@@ -5006,7 +5124,7 @@ function updateTxFormForKind(kind) {
       : (kind === 'purchase'
         ? '사입은 결제한 날과 금액으로 넣고, 증빙을 받았으면 꼭 표시하세요. 매입세액 계산에 쓰여요.'
         : (kind === 'personal'
-          ? '개인 소장은 사업 손익(사입·경비·순이익)에서는 빠지고, 세금 계산의 매입세액 공제에는 함께 들어갑니다. 증빙을 받았으면 표시해 두세요.'
+          ? '개인 소장은 사업 손익(사입·경비·현금 흐름)에서는 빠지고, 세금 계산의 매입세액 공제에는 함께 들어갑니다. 증빙을 받았으면 표시해 두세요.'
           : (kind === 'gift'
             ? '고객에게 주는 사은품·덤은 사업 경비(판촉비)로 잡힙니다. 카테고리는 “선물용·사은품”이 기본이에요.'
             : '포장재·배송비·구독료 같은 경비도 증빙이 있으면 표시해 두면 좋아요.')));
