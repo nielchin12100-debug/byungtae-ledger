@@ -231,6 +231,7 @@ h1,h2,h3,h4,p{margin:0}
 .grid{display:grid;gap:14px}
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .kpi{padding:15px 16px 14px;border-radius:18px;border:1.5px solid var(--line);background:var(--panel);box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
 .kpi .k-label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:650}
 .kpi .k-value{font-size:21px;font-weight:800;letter-spacing:-.03em;margin-top:7px;line-height:1.15;color:var(--ink)}
@@ -722,6 +723,7 @@ button.sync-badge:hover{background:var(--panel-2)}
 @media (max-width:1240px){
   .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
   .kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}
   .two-col{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:1080px){
@@ -731,6 +733,7 @@ button.sync-badge:hover{background:var(--panel-2)}
   .topbar{padding:12px 18px}
 }
 @media (max-width:820px){
+  .kpis.four{grid-template-columns:repeat(2,minmax(0,1fr))}
   .app{grid-template-columns:1fr}
   .sidebar{position:static;height:auto;flex-direction:row;align-items:center;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;gap:10px}
   .brand{padding:0 6px 0 0}
@@ -4943,7 +4946,7 @@ function personalSummaryHtml() {
   var f = personalFilters();
   var activeCat = (!f.cat || f.cat === 'all') ? 'all' : f.cat;
   var html = [];
-  html.push('<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">');
+  html.push('<div class="kpis four">');
   html.push(kpiCard({ label: word + ' 수입', dot: '#2E7D68', value: '<span class="pe-in">' + personalSigned('income', tt.income) + '</span>', sub: tt.incomeCount ? '기록 ' + nf(tt.incomeCount) + '건' : '수입 기록 없음' }));
   html.push(kpiCard({ label: word + ' 지출', dot: 'var(--accent)', value: '<span class="pe-out">' + personalSigned('expense', tt.expense) + '</span>', sub: tt.expenseCount ? '기록 ' + nf(tt.expenseCount) + '건' : '지출 기록 없음' }));
   html.push(kpiCard({ accent: true, label: '순수익 (수입 − 지출)', value: signedWon(tt.net), sub: tt.n ? (tt.net >= 0 ? '이만큼 남았어요 🌿' : '쓴 돈이 더 많아요') : '아직 기록이 없어요' }));
