@@ -306,6 +306,19 @@ table.tbl.monthly tbody td{padding:8px}
 .tbl tr[data-act]{transition:background .12s}
 .tbl td.r,.tbl th.r{text-align:right;font-variant-numeric:tabular-nums}
 .tbl .memo{color:var(--muted);font-size:11.8px;display:block;margin-top:1px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 상품 썸네일 */
+.pname{display:flex;align-items:flex-start;gap:9px;min-width:0}
+.pname-txt{min-width:0}
+.pthumb{width:40px;height:40px;flex:0 0 40px;padding:0;border-radius:11px;overflow:hidden;border:1px solid var(--line);background:var(--panel-3);display:grid;place-items:center;cursor:zoom-in;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease}
+.pthumb:hover{transform:translateY(-1px);box-shadow:0 5px 14px -6px rgba(67,40,24,.45);border-color:var(--line-2)}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pthumb svg{width:18px;height:18px;color:var(--muted);display:none}
+.pthumb.noimg{cursor:default}
+.pthumb.noimg img{display:none}
+.pthumb.noimg svg{display:block}
+.pthumb-lb .modal-body{padding:0;background:#fff;display:grid;place-items:center}
+.pthumb-lb img{width:100%;height:auto;max-height:min(72vh,720px);object-fit:contain;display:block}
+.pthumb-lb .ph-empty{padding:40px 20px;color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
 .tbl tfoot td{padding:10px 11px;font-weight:750;background:var(--panel-2);border-top:1.5px solid var(--line-2)}
 .pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
 .pill.sale{color:#9A3412;background:#FFEDD5}
@@ -3561,9 +3574,14 @@ function renderProductTable() {
       ? '<span class="num">¥' + nf(p.buyPrice) + '</span><span class="memo">' + nf(buyWon) + '원 · 환율 ' + nf(productFx(p)) + '</span>'
       : '<span class="num">' + nf(p.buyPrice) + '</span>';
     html.push('<tr' + (m < 20 ? ' class="lowmargin"' : '') + '>' +
-      '<td><div><b>' + esc(p.name) + '</b></div>' +
+      '<td><div class="pname">' +
+      '<button type="button" class="pthumb" data-act="product-thumb" data-id="' + esc(p.id) + '" title="' + esc(p.name) + ' 사진 크게 보기" aria-label="' + esc(p.name) + ' 상품 사진 크게 보기">' +
+      '<img src="thumbs/' + esc(p.id) + '.jpg" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'noimg\')">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10.5" r="1.4"/><path d="M4.5 17.6l4-4 3 3 3-3 5 5"/></svg>' +
+      '</button>' +
+      '<div class="pname-txt"><b>' + esc(p.name) + '</b>' +
       (p.option ? '<span class="memo">' + esc(p.option) + '</span>' : '') +
-      (p.memo ? '<span class="memo" title="' + esc(p.memo) + '">' + esc(p.memo) + '</span>' : '') + '</td>' +
+      (p.memo ? '<span class="memo" title="' + esc(p.memo) + '">' + esc(p.memo) + '</span>' : '') + '</div></div></td>' +
       '<td class="nowrap">' + (p.channel ? esc(channelName(p.channel)) : '<span class="muted">-</span>') + '</td>' +
       '<td class="r">' + buyCell + '</td>' +
       '<td class="r num">' + (dutyRate > 0 ? nf(duty) + ' <span class="tiny">(' + pct(dutyRate, 1) + ')</span>' : '<span class="muted">0%</span>') + '</td>' +
@@ -3682,6 +3700,28 @@ function updateProductCalc() {
       ? '<span class="ni">!</span><div>마진이 <b>' + pct(m, 1) + '</b>로 20% 아래예요. 포장·덤·내 노동값까지 넣으면 남는 게 거의 없을 수 있어요.</div>'
       : '';
   }
+}
+
+function openProductThumb(id) {
+  var p = null;
+  for (var i = 0; i < (state.products || []).length; i++) if (state.products[i].id === id) p = state.products[i];
+  var name = p ? p.name : '상품 사진';
+  openModal('<div class="modal pthumb-lb">' +
+    '<div class="modal-head"><h2>' + esc(name) + '</h2>' +
+    '<button type="button" class="x" data-act="close-modal" aria-label="닫기">✕</button></div>' +
+    '<div class="modal-body"><img class="pthumb-bigin" src="thumbs/' + esc(id) + '_big.jpg" alt="' + esc(name) + ' 상품 사진"></div>' +
+    '</div>', { focus: false });
+  var big = $('#modal-root') && $('#modal-root').querySelector('.pthumb-bigin');
+  if (!big) return;
+  var stage = big.parentNode;
+  big.addEventListener('error', function () {
+    if (big.dataset.fallback === '1') {
+      stage.innerHTML = '<div class="ph-empty">상품 사진을 불러오지 못했어요.<br>사진 파일이 저장소의 <b>thumbs/' + esc(id) + '</b>에 있는지 확인해 주세요.</div>';
+      return;
+    }
+    big.dataset.fallback = '1';
+    big.src = 'thumbs/' + id + '.jpg';
+  });
 }
 
 function openProductModal(id, preset) {
@@ -5694,6 +5734,10 @@ function wireEvents() {
       case 'product-to-personal':
         e.preventDefault();
         productToPersonal(node.dataset.id);
+        break;
+      case 'product-thumb':
+        e.preventDefault();
+        openProductThumb(node.dataset.id);
         break;
       case 'product-qty':
         e.preventDefault();
