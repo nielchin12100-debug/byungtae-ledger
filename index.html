@@ -385,6 +385,14 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 .amount-wrap{position:relative}
 .amount-wrap input{padding-right:34px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .amount-wrap .unit{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted)}
+/* 판매가 바로 입력칸 (상품별 원가표) */
+.sell-step{position:relative;display:inline-flex;align-items:center;width:104px;max-width:104px;flex:none;vertical-align:middle}
+.sell-step input{width:100%;box-sizing:border-box;text-align:right;padding:3px 24px 3px 8px;font-size:12.5px;font-weight:750;border-radius:8px;font-variant-numeric:tabular-nums;background:var(--panel);border:1.5px solid var(--line-2);color:var(--ink);cursor:text}
+.sell-step input::placeholder{font-weight:650;color:var(--muted);opacity:.8}
+.sell-step input:hover{border-color:#F3C79B;background:#FFFDF9}
+.sell-step input:focus{background:#FFFDF9;border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(249,115,22,.13);outline:none}
+.sell-step .unit{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:650;color:var(--muted);pointer-events:none}
+[data-theme="dark"] .sell-step input:hover,[data-theme="dark"] .sell-step input:focus{background:#241C17;border-color:#5A4232}
 
 /* ---------- misc blocks ---------- */
 .empty{
@@ -3477,7 +3485,7 @@ function refreshProductBasis() {
 
 function productNoteHtml() {
   var dutyNow = uiDutyRate();
-  return '팔기 전에 <b>진짜 남는 돈</b>을 계산해 두는 표예요. 엔화는 <b>환율(원/100엔)</b>로 원화 환산하고, 거기에 <b>관세(기본 ' + esc(dutyNow) + '%) → 수입 부가세 10%(과세가격+관세 기준) → 해외배송·관세사비 → 포장·덤비(기본 ' + nf(uiPackDefault()) + '원)</b>까지 넣은 게 1개당 원가예요. <b>총 사입원가</b>는 박스·묶음 상품이면 <b>매입가(개당) × 박스·묶음 총 개수</b>로 1박스(전체) 금액을 보여 주고, 그 옆 <b>개당 사입원가</b>가 낱개 1개 값이에요(낱개 상품은 두 칸이 같아요). 판매할 때는 <b>수수료율 + 간이과세 매출세 1.5%</b>를 함께 빼고 <b>개당 순이익</b>을 냅니다. 마진이 <b>20% 미만</b>이면 주황·빨강으로 표시되고, <b>판매 수량</b>을 넣으면 <b>개당 순이익 × 판매 수량</b>으로 그 상품이 벌어들인 <b>총 순이익</b>까지 보여요.';
+  return '팔기 전에 <b>진짜 남는 돈</b>을 계산해 두는 표예요. 엔화는 <b>환율(원/100엔)</b>로 원화 환산하고, 거기에 <b>관세(기본 ' + esc(dutyNow) + '%) → 수입 부가세 10%(과세가격+관세 기준) → 해외배송·관세사비 → 포장·덤비(기본 ' + nf(uiPackDefault()) + '원)</b>까지 넣은 게 1개당 원가예요. <b>총 사입원가</b>는 박스·묶음 상품이면 <b>매입가(개당) × 박스·묶음 총 개수</b>로 1박스(전체) 금액을 보여 주고, 그 옆 <b>개당 사입원가</b>가 낱개 1개 값이에요(낱개 상품은 두 칸이 같아요). 판매할 때는 <b>수수료율 + 간이과세 매출세 1.5%</b>를 함께 빼고 <b>개당 순이익</b>을 냅니다. 마진이 <b>20% 미만</b>이면 주황·빨강으로 표시되고, <b>판매 수량</b>을 넣으면 <b>개당 순이익 × 판매 수량</b>으로 그 상품이 벌어들인 <b>총 순이익</b>까지 보여요. <b>판매가</b>는 표 안 칸에서 바로 고칠 수 있어요 — 숫자를 넣고 Enter를 누르거나 다른 곳을 누르면 수수료·순이익·마진율과 위 숫자들이 그 자리에서 다시 계산되고 저장돼요.';
 }
 
 function renderProducts() {
@@ -3537,6 +3545,7 @@ function renderProductTable() {
   if (!wrap) return;
   var prevBox = wrap.querySelector('.table-scroll');
   var prevScroll = prevBox ? prevBox.scrollTop : 0;
+  var prevScrollX = prevBox ? prevBox.scrollLeft : 0;
   var list = filteredProducts();
   var sumEl = el.querySelector('#product-summary');
   var withSell = list.filter(function (p) { return num(p.sell) > 0; });
@@ -3601,7 +3610,9 @@ function renderProductTable() {
       '<span class="memo" style="display:block;max-width:none">' + (packQty > 1 ? '총 ' + nf(packQty) + '개' : '1개') + '</span></td>' +
       '<td class="r num">' + nf(cost) +
       '<span class="memo" style="display:block;max-width:none">' + (packQty > 1 ? '1개당' : '') + '</span></td>' +
-      '<td class="r num">' + (num(p.sell) ? nf(p.sell) : '<span class="muted">-</span>') + '</td>' +
+      '<td class="r"><div class="sell-step">' +
+      '<input type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="' + (num(p.sell) ? nf(p.sell) : '') + '" placeholder="판매가" data-act="product-sell-input" data-id="' + esc(p.id) + '" title="판매가 (개당, 원) — 고치고 Enter를 누르거나 다른 곳을 누르면 바로 계산돼요" aria-label="' + esc(p.name) + ' 판매가 (원)">' +
+      '<span class="unit">원</span></div></td>' +
       '<td class="r num muted">' + ((num(p.feeRate) || uiVatSalesOn()) ? nf(fee) + ' <span class="tiny">(' + pct(productFeeRate(p), 1) + ')</span>' : '-') + '</td>' +
       '<td class="r num" style="font-weight:750;color:' + (profit < 0 ? 'var(--danger)' : 'inherit') + '">' + nf(profit) + '</td>' +
       '<td class="r"><div class="qty-step">' +
@@ -3626,9 +3637,9 @@ function renderProductTable() {
     '<td class="r num">' + nf(totalProfit) + '</td>' +
     '<td class="r"><span class="mg ' + marginClass(avgMargin) + '">' + pct(avgMargin, 1) + '</span></td><td></td></tr></tfoot></table></div>');
   wrap.innerHTML = html.join('');
-  if (prevScroll) {
+  if (prevScroll || prevScrollX) {
     var boxNow = wrap.querySelector('.table-scroll');
-    if (boxNow) boxNow.scrollTop = prevScroll;
+    if (boxNow) { boxNow.scrollTop = prevScroll; boxNow.scrollLeft = prevScrollX; }
   }
 }
 
@@ -3855,6 +3866,25 @@ function saveProductForm() {
   if (goto || state.ui.page !== 'products') { goPage('products'); }
   else renderProducts();
   toast(existing ? '상품 정보를 고쳤어요 ✏️' : '원가표에 저장했어요 📋');
+}
+
+/* 표 안에서 판매가를 바로 고칠 때: 값이 바뀌면 저장하고 표·KPI를 다시 계산 */
+function setProductSell(id, value) {
+  var p = null;
+  for (var i = 0; i < state.products.length; i++) if (state.products[i].id === id) p = state.products[i];
+  if (!p) return;
+  var v = Math.max(0, Math.round(num(value)));
+  if (v === Math.round(num(p.sell))) return;
+  p.sell = v;
+  p.updatedAt = nowISO();
+  save();
+  /* 표만 다시 그리고 위 KPI를 갱신 → 보고 있던 스크롤·칸 위치가 튀지 않는다 */
+  var el = $('#page-products');
+  if (el) {
+    var kpis = el.querySelector('#product-kpis');
+    if (kpis) kpis.innerHTML = productKpisHtml();
+  }
+  renderProductTable();
 }
 
 function setProductQty(id, value) {
@@ -5999,6 +6029,10 @@ function wireEvents() {
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (t.id === 'pe-date') { peDraft.date = t.value; return; }
+    if (t.matches && t.matches('[data-act="product-sell-input"]')) {
+      setProductSell(t.dataset.id, t.value);
+      return;
+    }
     if (t.matches && t.matches('[data-act="product-qty-input"]')) {
       setProductQty(t.dataset.id, t.value);
       return;
@@ -6088,6 +6122,22 @@ function wireEvents() {
     }
   });
 
+  /* 판매가 인라인 입력칸: 들어가면 콤마를 풀고 전체 선택, 벗어나면 콤마 표시로 되돌림 */
+  document.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!t.matches || !t.matches('[data-act="product-sell-input"]')) return;
+    var n0 = Math.max(0, Math.round(num(t.value)));
+    t.value = n0 > 0 ? String(n0) : '';
+    try { t.select(); } catch (err) {}
+  });
+  document.addEventListener('focusout', function (e) {
+    var t = e.target;
+    if (!t.matches || !t.matches('[data-act="product-sell-input"]')) return;
+    var v = Math.max(0, Math.round(num(t.value)));
+    var formatted = v > 0 ? nf(v) : '';
+    if (t.value !== formatted) t.value = formatted;
+  });
+
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.id === 'pe-amount') { peDraft.amount = t.value; return; }
@@ -6153,6 +6203,11 @@ function wireEvents() {
   });
 
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.matches && e.target.matches('[data-act="product-sell-input"]')) {
+      e.preventDefault();
+      e.target.blur();
+      return;
+    }
     if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('#tx-items-panel')) {
       e.preventDefault();
       var rowNow = e.target.closest('.item-row');
