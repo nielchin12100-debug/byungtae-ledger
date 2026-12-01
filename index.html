@@ -3836,7 +3836,10 @@ function productToPersonal(id) {
   if (!p) return;
   var amount = productPaidAmount(p);
   var lines = ['“' + p.name + '”을 원가표에서 빼고 개인 소장 탭으로 옮길까요?', ''];
-  if (amount > 0) lines.push('개인 소장 기록 1건(' + nf(amount) + '원 · 오늘 날짜)이 생기고, 원가표에서는 사라져요.');
+  if (amount > 0) {
+    lines.push('개인 소장 기록 1건(개당 ' + nf(amount) + '원 · 오늘 날짜)이 생기고, 원가표에서는 사라져요.');
+    lines.push('여러 개를 소장하시는 상품이면 옮긴 뒤 거래 내역에서 금액만 고쳐 주세요.');
+  }
   else lines.push('매입가가 비어 있어 금액은 0원으로 들어갑니다. 옮긴 뒤 개인 소장 탭에서 고칠 수 있어요.');
   var q = productSoldQty(p);
   if (q > 0) lines.push('이 상품에 적어 둔 판매 수량 ' + nf(q) + '개 기록도 함께 지워져요.');
